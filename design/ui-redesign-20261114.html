@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>AI全科侦探 · UI 改版设计稿（待确认）</title>
+<style>
+  :root{
+    --bg:#f5f6f7; --card:#fff; --line:#e5e7eb; --ink:#111827; --muted:#6b7280;
+    --primary:#4f5be8; --primary-soft:#eef1ff; --ok:#16a34a; --warn:#b45309; --danger:#dc2626;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+  h1{font-size:22px;margin:0 0 6px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:22px}
+  .board{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:22px}
+  .board h2{font-size:15px;margin:0 0 4px}
+  .board .why{color:var(--muted);font-size:12.5px;margin:0 0 14px}
+  .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin-left:6px;vertical-align:middle}
+  .tag.new{background:var(--primary-soft);border-color:#d6dbff;color:#3b46c9}
+  .row{display:flex;gap:14px;align-items:flex-start}
+  .pane{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;background:#fbfcfd;padding:12px}
+  .pane h3{font-size:12.5px;margin:0 0 8px;color:var(--muted);font-weight:600}
+  .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;font-size:12px;margin:0 6px 6px 0}
+  .chip.active{background:var(--primary);border-color:var(--primary);color:#fff}
+  .btn{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:5px 12px;font-size:12.5px;border:1px solid var(--line);background:#fff;cursor:default}
+  .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+  .btn.danger{border-color:#f3c6c6;color:var(--danger)}
+  .qcard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+  .qcard.sel{border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,91,232,.12)}
+  .qhead{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .idx{width:20px;height:20px;border-radius:999px;background:var(--primary);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center}
+  .ok{color:var(--ok);font-weight:600}
+  .warn{color:var(--warn);font-weight:600}
+  .muted{color:var(--muted);font-size:12px}
+  .toggle{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .toggle span{padding:3px 10px;font-size:11.5px}
+  .toggle .on{background:var(--primary);color:#fff}
+  .opt{display:flex;gap:8px;padding:6px 8px;border:1px dashed var(--line);border-radius:8px;margin-top:6px;font-size:13px;background:#fcfcff}
+  .opt .lab{font-weight:700;color:var(--primary)}
+  .phone{width:320px;flex:none;border:1px solid var(--line);border-radius:16px;background:#fff;padding:10px;box-shadow:0 6px 18px rgba(16,24,40,.06)}
+  .imgph{height:120px;border-radius:8px;background:repeating-linear-gradient(45deg,#eef0f3,#eef0f3 8px,#f7f8fa 8px,#f7f8fa 16px);display:flex;align-items:center;justify-content:center;color:#9aa1ab;font-size:11px}
+  .foot{color:var(--muted);font-size:12px;margin-top:16px}
+  .col2{display:flex;gap:14px}
+  .col2 > *{flex:1;min-width:0}
+  .bar{height:6px;border-radius:999px;background:#eceef2;overflow:hidden;margin-top:6px}
+  .bar > i{display:block;height:100%;background:var(--primary)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>AI全科侦探 · UI 改版设计稿</h1>
+  <p class="sub">只出稿，不动线上。你确认哪个方案，我白天再改代码。主色仍沿用现有靛蓝 #4F5BE8，不换主色。</p>
+
+  <!-- 1 拍照录入错题 -->
+  <div class="board">
+    <h2>① 拍照录入错题 <span class="tag new">今晚卡住的就是这个</span></h2>
+    <p class="why">核心诉求：<b>看到的就是原卷</b>。默认显示原图切片；选项级切图还没验收通过，先按「整题原图 + 文字版切换」出稿。</p>
+    <div class="row">
+      <div class="phone">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span style="font-weight:700">第 4 题</span>
+          <span class="muted">原题号 5</span>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-bottom:6px">
+          <div class="toggle"><span class="on">原图</span><span>文字版</span></div>
+        </div>
+        <div class="imgph">原卷切片（整题）</div>
+        <p class="muted" style="margin:8px 0 0">识别文字仅用于检索与组卷；显示以原图为准。</p>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <span class="btn">改判</span><span class="btn">重切</span><span class="btn danger">删除</span>
+        </div>
+      </div>
+      <div class="pane">
+        <h3>切图流程（工程侧，供你确认口径）</h3>
+        <div class="muted" style="margin-bottom:8px">1. 先定向（你的照片是横拍的）→ 2. 引擎出行框 → 3. 题块切分 → 4. 裁图 + 安全边距 → 5. 质检</div>
+        <div class="opt"><span class="lab">A</span><span>小杭：298×32≈8940（张）<br><span class="muted">↓30 标注保留在原图里</span></span></div>
+        <div class="opt"><span class="lab">B</span><span>小温：298×32≈8700（张）</span></div>
+        <div class="opt"><span class="lab">C</span><span>小吉：298×32≈9600（张）</span></div>
+        <div class="opt"><span class="lab">D</span><span>小嘉：298×32≈9000（张）</span></div>
+        <p class="muted" style="margin-top:10px">选项级切图（每个选项一块）是<b>目标形态</b>，当前自检未通过：OCR 行框归属与视觉 2×2 格不一致。方案 A：先整题切图；方案 B：换版面引擎（PP-StructureV3）。<b>你选 A 还是 B？</b></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 题库 -->
+  <div class="board">
+    <h2>② 题库列表与详情 <span class="tag new">本次已加删除</span></h2>
+    <p class="why">诉求：不合适的题能删；能从单元/知识点筛；一眼看出"这题质量行不行"。</p>
+    <div class="col2">
+      <div class="pane">
+        <h3>列表</h3>
+        <div style="margin-bottom:8px">
+          <span class="chip active">语文</span><span class="chip">数学</span><span class="chip">英语</span><span class="chip">科学</span>
+        </div>
+        <div style="margin-bottom:10px">
+          <span class="chip">第1单元</span><span class="chip">第2单元</span><span class="chip">全部知识点</span>
+        </div>
+        <div class="qcard sel">
+          <div class="qhead"><span class="idx">1</span><span style="font-weight:600">题号 5</span><span class="ok">✓ 结构完整</span></div>
+          <div>一本诗集需要 32 张纸…你觉得（　　）的方法最合适。</div>
+          <div class="muted" style="margin-top:4px">来源：25秋 53全优卷 · 第 5 页</div>
+        </div>
+        <div class="qcard">
+          <div class="qhead"><span class="idx">2</span><span style="font-weight:600">题号 三、</span><span class="warn">⚠ 题干 780 字（合并过大）</span></div>
+          <div>三、词语练习。(43分) 1. 补充词语…</div>
+        </div>
+        <div class="qcard">
+          <div class="qhead"><span class="idx">3</span><span style="font-weight:600">题号 六、</span><span class="warn">⚠ 只有阅读材料，无小题</span></div>
+          <div>阅读课内选段，完成练习。（9分）…</div>
+        </div>
+      </div>
+      <div class="pane">
+        <h3>详情（已上线的删除入口）</h3>
+        <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
+          <span class="btn">← 返回题库</span><span class="tag">25秋 53全优卷</span><span class="tag">语文 · 四上</span>
+          <span class="btn danger" style="margin-left:auto">🗑 删除这题</span>
+        </div>
+        <div class="qcard">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <b style="font-size:12.5px;color:var(--muted)">题干</b>
+            <div class="toggle"><span class="on">原图</span><span>文字版</span></div>
+          </div>
+          <div class="imgph" style="height:150px">原图（默认）</div>
+        </div>
+        <p class="muted">删除带二次确认；有练习记录的题会提示"仅从题库移除，错题本保留"。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 试卷 -->
+  <div class="board">
+    <h2>③ 试卷页 <span class="tag new">标题/科目已修</span></h2>
+    <p class="why">诉求：标题不再叫"错题试卷"；科目能单选；出卷前必须带维度，避免"牛头不对马嘴"。</p>
+    <div class="row">
+      <div class="pane">
+        <h3>出卷</h3>
+        <div style="margin-bottom:8px"><b style="font-size:13px">试卷</b> <span class="muted">· 从错题 / 从题库</span></div>
+        <div style="margin-bottom:8px">
+          <span class="chip active">语文</span><span class="chip">数学</span><span class="chip">英语</span><span class="chip">科学</span>
+        </div>
+        <div style="margin-bottom:10px">
+          <span class="chip active">第2单元</span><span class="chip">第3单元</span><span class="chip">按知识点…</span>
+        </div>
+        <div class="muted" style="margin-bottom:10px">未选维度时：<b>不让抽题</b>，提示「请先选单元或知识点」（避免全库随机）</div>
+        <div style="display:flex;gap:8px"><span class="btn primary">生成试卷</span><span class="btn">预览</span></div>
+        <div class="bar"><i style="width:82%"></i></div>
+        <p class="muted" style="margin-top:6px">组卷可用题：2256 / 2334（已过滤残题 36、超长合并 42）</p>
+      </div>
+      <div class="pane">
+        <h3>试卷详情（生成后）</h3>
+        <div class="qcard">
+          <div class="qhead"><span class="idx">1</span><span style="font-weight:600">分值 5 分</span><span class="ok">结构完整</span></div>
+          <div style="font-size:13px">△ABC 中，AB=AC…</div>
+        </div>
+        <div class="qcard">
+          <div class="qhead"><span class="idx">2</span><span style="font-weight:600">分值 5 分</span><span class="warn">⚠ 缺配图</span></div>
+          <div style="font-size:13px">右图是一个弹簧测力计，读图回答问题…</div>
+          <div class="muted" style="margin-top:4px">点击「补切图」从原页裁一块</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="foot">待你确认的三件事：<b>①</b> 拍照录入走「整题切图」还是「换版面引擎做选项级」；<b>②</b> 题库/试卷是否要显示"结构完整性"标记（⚠ 残题 / 合并过大）；<b>③</b> 出卷不选维度时，是"禁止出卷"还是"自动限定最近批次"。</p>
+</div>
+</body>
+</html>

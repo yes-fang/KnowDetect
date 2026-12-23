@@ -1,0 +1,28 @@
+import { chromium } from 'playwright';
+const BASE = 'http://127.0.0.1:8803';
+const SHOT = '/tmp/verify-A';
+const BATCH = process.env.BATCH;
+const b = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+const ctx = await b.newContext({ viewport: { width: 1600, height: 1100 } });
+const page = await ctx.newPage();
+await page.goto(`${BASE}/login`, { waitUntil: 'domcontentloaded' });
+await page.waitForLoadState('networkidle').catch(() => {});
+await page.waitForTimeout(700);
+await page.fill('input[name="email"]', 'admin@example.com');
+await page.fill('input[name="password"]', process.env.VERIFY_PW);
+await page.click('button[type="submit"]');
+await page.waitForFunction(() => !location.pathname.includes('/login'), null, { timeout: 60000 });
+await page.waitForTimeout(800);
+await page.goto(`${BASE}/import-batches/${BATCH}`, { waitUntil: 'domcontentloaded' });
+await page.waitForLoadState('networkidle').catch(() => {});
+await page.waitForTimeout(3500);
+const ok = page.locator('button:has-text("校对")').first();
+if (await ok.count()) {
+    await ok.click();
+    await page.waitForTimeout(3000);
+    const t = await page.evaluate(() => (document.body.innerText || '').replace(/\n+/g, ' | ').slice(0, 1200));
+    console.log('\n### 点「校对」后 ###\n', t);
+    await page.screenshot({ path: `${SHOT}/8-批次内逐题校对.png` });
+    await page.screenshot({ path: `${SHOT}/8-批次内逐题校对-full.png`, fullPage: true });
+} else console.log('!! 没有校对按钮');
+await b.close();

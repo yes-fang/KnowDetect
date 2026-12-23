@@ -1,0 +1,15 @@
+import { chromium } from "playwright";
+const b = await chromium.launch({args:["--use-fake-device-for-media-stream","--use-fake-ui-for-media-stream"]});
+const ctx = await b.newContext({viewport:{width:390,height:844},is_mobile:true,has_touch:true,permissions:["camera"]});
+const p = await ctx.newPage();
+p.on("console", m => { if (m.type()==="error") console.log("CONSOLE:", m.text().slice(0,200)); });
+await p.goto("http://127.0.0.1:8803/login", {waitUntil:"domcontentloaded"});
+await p.waitForTimeout(1500);
+console.log("表单存在:", await p.$('input[name="email"]') ? "yes":"no");
+await p.fill('input[name="email"]', "admin@example.com");
+await p.fill('input[name="password"]', process.env.PW);
+await p.click('button[type="submit"]');
+await p.waitForTimeout(7000);
+console.log("URL:", p.url());
+console.log((await p.innerText("body")).replace(/\n{2,}/g,"\n").slice(0,300));
+await b.close();

@@ -1,0 +1,16 @@
+import { chromium } from "playwright";
+const b = await chromium.launch();
+const p = await b.newPage();
+p.on("console", m => { if (m.type()==="error") console.log("CONSOLE:", m.text().slice(0,150)); });
+await p.goto("http://127.0.0.1:8801/login", {waitUntil:"domcontentloaded"});
+await p.waitForTimeout(2000);
+console.log("URL1:", p.url());
+console.log("表单:", await p.$('input[name="email"]') ? "yes":"no");
+await p.fill('input[name="email"]', "admin@example.com");
+await p.fill('input[name="password"]', process.env.PW);
+await p.click('button[type="submit"]');
+await p.waitForTimeout(8000);
+console.log("URL2:", p.url());
+const body = (await p.innerText("body")).replace(/\n{2,}/g,"\n");
+console.log(body.slice(0,300));
+await b.close();
