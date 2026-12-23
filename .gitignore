@@ -1,0 +1,130 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# pdfjs 静态资源（构建前由 scripts/copy-pdfjs-assets.mjs 从 pdfjs-dist 复制）
+/public/pdfjs/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# 构建时注入的私有扩展（见 doc/FORK_EXTENSION_POINTS.md），不入库
+/src/extensions/local/
+
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+.tmp-*
+next-env.d.ts
+
+/src/generated/prisma
+
+
+# App config (contains secrets)
+/config/app-config.json
+/config/minimax-code.json
+/config/background-tasks.json
+/config/tts-cache/
+dist-scripts
+
+# Playwright
+/playwright-report/
+/test-results/
+/blob-report/
+/playwright/.cache/
+
+# Local Database
+*.db
+*.db-journal
+*.sqlite
+*.sqlite-journal
+
+# Logs & Output
+*.log
+test_output*.txt
+upload_test_output*.txt
+
+# data
+/data/
+.next-prebuilt/
+
+# Deployment script checks
+__pycache__/
+*.pyc
+
+# 安装包构建产物
+/dist/
+scripts/data/
+
+# SQLite WAL/SHM（*.db 已忽略，但 -wal/-shm 会漏进版本库）
+*.db-wal
+*.db-shm
+
+# 一次性验证脚本与截图（本地留档，不入库；见 doc/UI-REFERENCE-* 的验收方法）
+/.local/
+/.shots/
+*.bak-*
+.snapshots/
+
+# 一次性验证/临时产物（2026-12-22 清理归档：07-项目文件/AI全科侦探/仓库清理归档-20261222）
+/.batch3-*
+/.verify-*
+/.verify/
+/.verify-backup/
+/.inspect-*.png
+/.probe-*.html
+/.a-*.json
+/.b-*.json
+/.c-*.json
+/.d-*.json
+/.cd-*.json
+/.owner.json
+/.ledger-items.json
+/.issue-ledger.md
+/.hallmark/
+/.ink-demo/
+/verify_*.mjs
+/repro_*.mjs
+/probe_*.mjs
+/dump_del.mjs
+/tsconfig.probe.json
+/tmp-tools/
+/scripts/tmp-*
+
+# 本地一次性基线 / 审计原始数据（不入库）
+scripts/.m2-baseline.json
+scripts/bank-audit/data/
+scripts/bank-audit/snapshots/
+scripts/bank-audit/reports/
+scripts/bank-audit/__pycache__/

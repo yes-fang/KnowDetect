@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>拍照录入 · 结果页（昨晚测试图的真实识别结果）</title>
+<style>
+  :root{--bg:#f5f6f7;--card:#fff;--line:#e5e7eb;--ink:#111827;--muted:#6b7280;--primary:#4f5be8;--ok:#16a34a;--warn:#b45309;--danger:#dc2626}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1220px;margin:0 auto;padding:26px 18px 60px}
+  h1{font-size:21px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:12.5px;margin-bottom:18px}
+  .grid{display:grid;grid-template-columns:minmax(300px,40%) minmax(0,1fr);gap:16px;align-items:start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .card h2{font-size:13px;color:var(--muted);margin:0 0 10px;font-weight:600}
+  .imgbox{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:6px;text-align:center}
+  .imgbox img{max-width:100%;border-radius:4px;display:block;margin:0 auto}
+  .toggle{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:10px}
+  .toggle span{padding:4px 12px;font-size:12px}
+  .toggle .on{background:var(--primary);color:#fff}
+  .stem{font-size:14px;line-height:1.8;margin:0 0 10px}
+  .opts{list-style:none;padding:0;margin:0}
+  .opts li{display:flex;gap:8px;padding:5px 8px;border-radius:8px;background:#fbfcff;border:1px dashed #e3e6f5;margin-bottom:6px;font-size:13.5px}
+  .opts b{color:var(--primary)}
+  .badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:1px 7px;border-radius:999px;margin-left:6px}
+  .badge.ok{background:#eaf7ee;color:#166534}
+  .badge.warn{background:#fff5e6;color:#8a4b00}
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .before,.after{border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;line-height:1.75}
+  .before{background:#fff7f7}
+  .after{background:#f6fdf8}
+  .before h3,.after h3{margin:0 0 8px;font-size:12.5px}
+  .before h3{color:#b91c1c}.after h3{color:#15803d}
+  code{background:#f1f3f7;padding:1px 5px;border-radius:4px;font-size:12px}
+  .meta{color:var(--muted);font-size:12px;margin-top:10px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+  th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+  th{background:#fafafa;font-weight:600;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>拍照录入 · 真实结果（昨晚那张测试图）</h1>
+  <p class="sub">同一张照片、当前线上提示词。识别 6 题，耗时 28.8s（首跑一次返回 0 题，重试成功——这条要加重试，见末尾）。</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>原图（已自动定向：你拍的是横的）<span class="badge ok">✓ 定向成功</span></h2>
+      <div class="imgbox"><img src="test_page_small.jpg" alt="原卷"></div>
+      <p class="meta">4032×3024 → 旋转 90° → 3024×4032。不做这步，行都切不出来。</p>
+    </div>
+
+    <div class="card">
+      <h2>题干（第 5 题 · 原题号 第5题）</h2>
+      <div class="toggle"><span class="on">文字版</span><span>原图</span></div>
+
+      <p class="stem">一本诗集需要 32 张纸，学校四年级 298 名学生每人一本诗集，文印室至少需要准备多少张纸？4 名学生用不同的估算方法解决这个问题，你觉得（　　）的方法最合适。</p>
+      <ul class="opts">
+        <li><b>A.</b><span>小杭：298×32≈8940（张）（把 32 看作 30）</span></li>
+        <li><b>B.</b><span>小温：298×32≈8700（张）（把 298 看作 290，32 看作 30）</span></li>
+        <li><b>C.</b><span>小吉：298×32≈9600（张）（把 298 看作 300）</span></li>
+        <li><b>D.</b><span>小嘉：298×32≈9000（张）（把 298 看作 300，32 看作 30）</span></li>
+      </ul>
+      <p class="meta">四个得数 8940 / 8700 / 9600 / 9000 <b>全部正确</b>；原卷里写在数字下方的 ↓30、↓290 被转成文字说明「把 32 看作 30」——<b>语义对了，但不是原卷像素</b>。</p>
+    </div>
+  </div>
+
+  <div class="cmp">
+    <div class="before">
+      <h3>❌ 改进前（你昨天的截图）</h3>
+      A. 小杭：298×32≈8940（张）（下方标30）<br>
+      B. 小温：298×32≈8700（张）（下方标290、30）<br>
+      C. 小吉：298×32≈9600（张）（下方标300）<br>
+      D. 小嘉：298×32≈9000（张）（下方标300、30）
+      <hr style="border:none;border-top:1px dashed #f3c6c6;margin:10px 0">
+      <ul style="margin:0;padding-left:18px">
+        <li>选项粘在一段里</li>
+        <li>填空是空括号 <code>()</code></li>
+        <li>标注写成"下方标30"，看不懂在说什么</li>
+      </ul>
+    </div>
+    <div class="after">
+      <h3>✅ 改进后（现在线上）</h3>
+      <ul style="margin:0;padding-left:18px">
+        <li><b>选项逐行</b>，A/B/C/D 对齐</li>
+        <li>填空统一 <code>（　　）</code></li>
+        <li>标注变成 <b>语义说明</b>「把 32 看作 30」——直接读懂估算逻辑</li>
+        <li>题干完整，未截断、未漏小题</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>这一晚的改动，量化对比</h2>
+    <table>
+      <tr><th>维度</th><th>昨天</th><th>现在</th><th>变化</th></tr>
+      <tr><td>选项是否分行</td><td>粘连（多题同行）</td><td>逐行</td><td>✅ 已解决</td></tr>
+      <tr><td>填空</td><td>空括号 <code>()</code></td><td><code>（　　）</code></td><td>✅ 已解决</td></tr>
+      <tr><td>公式</td><td>源码外露 / 断行</td><td>KaTeX 渲染 + 不跨行</td><td>✅ 已解决</td></tr>
+      <tr><td>标注（↓30）</td><td>"（下方标30）"</td><td>"（把32看作30）"</td><td>✅ 语义正确</td></tr>
+      <tr><td>与"原卷像素一致"</td><td>否</td><td>否（整题原图可切换）</td><td>⚠️ 未达到——除非切图</td></tr>
+      <tr><td>识别速度</td><td>56.6s+（LLM 出坐标）</td><td>28.8s（不出坐标）</td><td>✅ 快约一半</td></tr>
+      <tr><td>首跑稳定性</td><td>—</td><td>首跑偶发 0 题，需重试</td><td>⚠️ 待加重试</td></tr>
+    </table>
+  </div>
+
+  <p class="meta" style="margin-top:14px">
+    结论：<b>文字层面基本追平</b>（选项、填空、公式、语义）；<b>"原卷像素级一致"还没达到</b>——那条只能靠"整题切图"（已上线，详情页可切原图/文字版）或商业 OCR 的区域映射。
+  </p>
+</div>
+</body>
+</html>

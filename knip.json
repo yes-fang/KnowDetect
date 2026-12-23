@@ -1,0 +1,92 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "src/app/**/{page,layout,route,loading,error,not-found,template,default}.{ts,tsx}",
+    "src/middleware.ts",
+    "src/instrumentation.ts",
+    "next.config.ts",
+    "scripts/**/*.{mjs,js}",
+    "prisma/**/*.prisma"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}"
+  ],
+  "ignore": [
+    "**/__tests__/**",
+    "**/*.test.{ts,tsx}",
+    ".next/**",
+    "playwright.config.ts"
+  ],
+  "ignoreDependencies": [
+    "@types/*",
+    "eslint",
+    "eslint-config-next",
+    "@typescript-eslint/*",
+    "prettier",
+    "tailwindcss",
+    "@tailwindcss/*",
+    "postcss",
+    "typescript",
+    "vitest",
+    "@vitest/*",
+    "prisma",
+    "@prisma/client",
+    "knip",
+    "baseline-browser-mapping",
+    "tw-animate-css"
+  ],
+  "ignoreExportsUsedInFile": true,
+  "ignoreBinaries": [
+    "fnpack"
+  ],
+  "ignoreIssues": {
+    "src/components/ui/**": [
+      "exports"
+    ],
+    "src/lib/question-format/**": [
+      "exports",
+      "types"
+    ],
+    "src/lib/import/file-parsers/**": [
+      "exports",
+      "types"
+    ],
+    "src/lib/telemetry/**": [
+      "exports",
+      "types"
+    ],
+    "src/lib/tags/seed/**": [
+      "exports",
+      "types"
+    ],
+    "src/lib/backup/import-writer/**": [
+      "exports",
+      "types"
+    ],
+    "src/app/api/exams/[id]/route.ts": [
+      "duplicates"
+    ],
+    "src/components/kp/kp-views.tsx": [
+      "exports"
+    ],
+    "src/lib/import/batch-pdf.ts": [
+      "exports"
+    ],
+    "src/lib/import/underline-detect.ts": [
+      "exports"
+    ],
+    "src/lib/ai/connection-test.ts": [
+      "types"
+    ],
+    "src/lib/ai/error-classification.ts": [
+      "types"
+    ],
+    "src/lib/handouts/types.ts": [
+      "types"
+    ],
+    "src/types/api.ts": [
+      "types"
+    ]
+  },
+  "playwright": false
+}

@@ -1,0 +1,22 @@
+import { chromium } from "playwright";
+const BASE = "http://127.0.0.1:8803";
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 430, height: 932 } });
+await page.goto(`${BASE}/login`, { waitUntil: "domcontentloaded" });
+await page.fill('input[name="email"]', "admin@example.com");
+await page.fill('input[name="password"]', "Preview2026!");
+await page.click('button[type="submit"]');
+await page.waitForFunction(() => !location.pathname.includes("/login"), null, { timeout: 60000 });
+await page.waitForTimeout(1000);
+
+await page.goto(`${BASE}/error-items`, { waitUntil: "networkidle" });
+await page.waitForTimeout(2500);
+console.log("URL:", page.url());
+console.log("=== body 前 800 字 ===");
+console.log((await page.innerText("body")).slice(0, 800));
+console.log("=== 所有链接 href ===");
+console.log(JSON.stringify(await page.evaluate(() => Array.from(document.querySelectorAll("a")).map(a => a.getAttribute("href")).filter(Boolean).slice(0, 30)), null, 1));
+console.log("=== 所有 input ===");
+console.log(JSON.stringify(await page.evaluate(() => Array.from(document.querySelectorAll("input")).map(i => ({ ph: i.placeholder, type: i.type }))), null, 1));
+await page.screenshot({ path: "/tmp/appicon/probe-erroritems.png", fullPage: true });
+await browser.close();

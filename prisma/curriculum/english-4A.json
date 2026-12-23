@@ -1,0 +1,210 @@
+{
+  "version": "人教版",
+  "subject": "english",
+  "grade": "4A",
+  "title": "英语 四年级上册（人教版 PEP · 2026秋新教材）",
+  "source": "search:电子课本网2026秋版PEP目录+人教社新教材简介交叉核验",
+  "lastVerified": "2026-09-30",
+  "status": "verified_pending_confirm",
+  "note": "2026秋PEP新教材6单元制，单元名家长已确认。每单元 Part A（词汇对话语音）/Part B（词汇对话读写）/Part C（Project选学）。",
+  "nodes": [
+    {
+      "nodeId": "KP-P-ENG-PEP-4A-U1",
+      "title": "Unit 1 Helping at home",
+      "level": 1,
+      "order": 1
+    },
+    {
+      "nodeId": "KP-P-ENG-PEP-4A-U1-N1",
+      "title": "Part A（词汇·对话·语音）",
+      "level": 2,
+      "parentId": "KP-P-ENG-PEP-4A-U1",
+      "order": 1
+    },
+    {
+      "nodeId": "KP-P-ENG-PEP-4A-U1-N2",
+      "title": "Part B（词汇·对话·读写）",
+      "level": 2,
+      "parentId": "KP-P-ENG-PEP-4A-U1",
+      "order": 2,
+      "prerequisiteIds": [
+        "KP-P-ENG-PEP-4A-U1-N1"
+      ]
+    },
+    {
+      "nodeId": "KP-P-ENG-PEP-4A-U1-N3",
+      "title": "Part C（Project·选学）",
+      "level": 2,
+      "parentId": "KP-P-ENG-PEP-4A-U1",
+      "order": 3,
+      "prerequisiteIds": [
+        "KP-P-ENG-PEP-4A-U1-N2"
+      ]
+    },
+    {
+      "nodeId": "KP-P-ENG-PEP-4A-U2",
+      "title": "Unit 2 My friends",
+      "level": 1,
+      "order": 2
+    },
+    {
+      "nodeId": "KP-P-ENG-PEP-4A-U2-N1",
+      "title": "Part A（词汇·对话·语音）",
+      "level": 2,
+      "parentId": "KP-P-ENG-PEP-4A-U2",
+      "order": 1
+    },
+    {
+      "nodeId": "KP-P-ENG-PEP-4A-U2-N2",
+      "title": "Part B（词汇·对话·读写）",
+      "level": 2,
+      "parentId": "KP-P-ENG-PEP-4A-U2",
+      "order": 2,
+      "prerequisiteIds": [
+        "KP-P-ENG-PEP-4A-U2-N1"
+      ]
+    },
+    {
+      "nodeId": "KP-P-ENG-PEP-4A-U2-N3",
+      "title": "Part C（Project·选学）",
+      "level": 2,
+      "parentId": "KP-P-ENG-PEP-4A-U2",
+      "order": 3,
+      "prerequisiteIds": [
+        "KP-P-ENG-PEP-4A-U2-N2"
+      ]
+    },
+    {
+      "nodeId": "KP-P-ENG-PEP-4A-U3",
+      "title": "Unit 3 Places we live in",
+      "level": 1,
+      "order": 3
+    },
+    {
+      "nodeId": "KP-P-ENG-PEP-4A-U3-N1",
+      "title": "Part A（词汇·对话·语音）",
+      "level": 2,
+      "parentId": "KP-P-ENG-PEP-4A-U3",
+      "order": 1
+    },
+    {
+      "nodeId": "KP-P-ENG-PEP-4A-U3-N2",
+      "title": "Part B（词汇·对话·读写）",
+      "level": 2,
+      "parentId": "KP-P-ENG-PEP-4A-U3",
+      "order": 2,
+      "prerequisiteIds": [
+        "KP-P-ENG-PEP-4A-U3-N1"
+      ]
+    },
+    {
+      "nodeId": "KP-P-ENG-PEP-4A-U3-N3",
+      "title": "Part C（Project·选学）",
+      "level": 2,
+      "parentId": "KP-P-ENG-PEP-4A-U3",
+      "order": 3,
+      "prerequisiteIds": [
+        "KP-P-ENG-PEP-4A-U3-N2"
+      ]
+    },
+    {
+      "nodeId": "KP-P-ENG-PEP-4A-U4",
+      "title": "Unit 4 Helping in the community",
+      "level": 1,
+      "order": 4
+    },
+    {
+      "nodeId": "KP-P-ENG-PEP-4A-U4-N1",
+      "title": "Part A（词汇·对话·语音）",
+      "level": 2,
+      "parentId": "KP-P-ENG-PEP-4A-U4",
+      "order": 1
+    },
+    {
+      "nodeId": "KP-P-ENG-PEP-4A-U4-N2",
+      "title": "Part B（词汇·对话·读写）",
+      "level": 2,
+      "parentId": "KP-P-ENG-PEP-4A-U4",
+      "order": 2,
+      "prerequisiteIds": [
+        "KP-P-ENG-PEP-4A-U4-N1"
+      ]
+    },
+    {
+      "nodeId": "KP-P-ENG-PEP-4A-U4-N3",
+      "title": "Part C（Project·选学）",
+      "level": 2,
+      "parentId": "KP-P-ENG-PEP-4A-U4",
+      "order": 3,
+      "prerequisiteIds": [
+        "KP-P-ENG-PEP-4A-U4-N2"
+      ]
+    },
+    {
+      "nodeId": "KP-P-ENG-PEP-4A-U5",
+      "title": "Unit 5 The weather and us",
+      "level": 1,
+      "order": 5
+    },
+    {
+      "nodeId": "KP-P-ENG-PEP-4A-U5-N1",
+      "title": "Part A（词汇·对话·语音）",
+      "level": 2,
+      "parentId": "KP-P-ENG-PEP-4A-U5",
+      "order": 1
+    },
+    {
+      "nodeId": "KP-P-ENG-PEP-4A-U5-N2",
+      "title": "Part B（词汇·对话·读写）",
+      "level": 2,
+      "parentId": "KP-P-ENG-PEP-4A-U5",
+      "order": 2,
+      "prerequisiteIds": [
+        "KP-P-ENG-PEP-4A-U5-N1"
+      ]
+    },
+    {
+      "nodeId": "KP-P-ENG-PEP-4A-U5-N3",
+      "title": "Part C（Project·选学）",
+      "level": 2,
+      "parentId": "KP-P-ENG-PEP-4A-U5",
+      "order": 3,
+      "prerequisiteIds": [
+        "KP-P-ENG-PEP-4A-U5-N2"
+      ]
+    },
+    {
+      "nodeId": "KP-P-ENG-PEP-4A-U6",
+      "title": "Unit 6 Changing for the seasons",
+      "level": 1,
+      "order": 6
+    },
+    {
+      "nodeId": "KP-P-ENG-PEP-4A-U6-N1",
+      "title": "Part A（词汇·对话·语音）",
+      "level": 2,
+      "parentId": "KP-P-ENG-PEP-4A-U6",
+      "order": 1
+    },
+    {
+      "nodeId": "KP-P-ENG-PEP-4A-U6-N2",
+      "title": "Part B（词汇·对话·读写）",
+      "level": 2,
+      "parentId": "KP-P-ENG-PEP-4A-U6",
+      "order": 2,
+      "prerequisiteIds": [
+        "KP-P-ENG-PEP-4A-U6-N1"
+      ]
+    },
+    {
+      "nodeId": "KP-P-ENG-PEP-4A-U6-N3",
+      "title": "Part C（Project·选学）",
+      "level": 2,
+      "parentId": "KP-P-ENG-PEP-4A-U6",
+      "order": 3,
+      "prerequisiteIds": [
+        "KP-P-ENG-PEP-4A-U6-N2"
+      ]
+    }
+  ]
+}

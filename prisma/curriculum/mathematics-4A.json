@@ -1,0 +1,54 @@
+{
+  "version": "人教版",
+  "subject": "mathematics",
+  "grade": "4A",
+  "title": "数学 四年级上册（人教版 · 2026秋新教材）",
+  "source": "家长实拍纸质教材目录（2026-09-30 家长核对；数学书不在身边，按家长拍摄目录初建，待家长后期对照书本修正）",
+  "lastVerified": "2026-09-30",
+  "status": "verified_pending_confirm",
+  "note": "以家长实拍目录为准（8单元）。照片目录编号存在错乱（数字1/2与汉字二~七混用），按教学逻辑顺序整理：第1单元万以上数的认识（含'1亿有多大'综合实践）、第2单元角的度量、第3单元多位数乘两位数、第4单元加法模型和乘法模型、第5单元平行四边形和梯形、第6单元条形统计图、第7单元寻找宝藏、第8单元复习与关联。第7单元照片名为'寻找宝藏'，与旧版'数学广角——鸡兔同笼'关系待家长对照书本确认。节级标题为通用命名，待家长逐节核对后升verified。",
+  "nodes": [
+    { "nodeId": "KP-P-MATH-PEP-4A-U1", "title": "第一单元 万以上数的认识", "level": 1, "order": 1 },
+    { "nodeId": "KP-P-MATH-PEP-4A-U1-N1", "title": "亿以内数的认识", "level": 2, "parentId": "KP-P-MATH-PEP-4A-U1", "order": 1 },
+    { "nodeId": "KP-P-MATH-PEP-4A-U1-N2", "title": "亿以内数的读法和写法", "level": 2, "parentId": "KP-P-MATH-PEP-4A-U1", "order": 2 },
+    { "nodeId": "KP-P-MATH-PEP-4A-U1-N3", "title": "亿以内数的大小比较与改写", "level": 2, "parentId": "KP-P-MATH-PEP-4A-U1", "order": 3 },
+    { "nodeId": "KP-P-MATH-PEP-4A-U1-N4", "title": "求近似数", "level": 2, "parentId": "KP-P-MATH-PEP-4A-U1", "order": 4 },
+    { "nodeId": "KP-P-MATH-PEP-4A-U1-N5", "title": "数的产生与十进制计数法", "level": 2, "parentId": "KP-P-MATH-PEP-4A-U1", "order": 5 },
+    { "nodeId": "KP-P-MATH-PEP-4A-U1-N6", "title": "亿以上数的认识与读写", "level": 2, "parentId": "KP-P-MATH-PEP-4A-U1", "order": 6 },
+    { "nodeId": "KP-P-MATH-PEP-4A-U1-N7", "title": "1亿有多大（综合与实践）", "level": 2, "parentId": "KP-P-MATH-PEP-4A-U1", "order": 7 },
+
+    { "nodeId": "KP-P-MATH-PEP-4A-U2", "title": "第二单元 角的度量", "level": 1, "order": 2 },
+    { "nodeId": "KP-P-MATH-PEP-4A-U2-N1", "title": "角的再认识（旋转、平角与周角、角的分类）", "level": 2, "parentId": "KP-P-MATH-PEP-4A-U2", "order": 1 },
+    { "nodeId": "KP-P-MATH-PEP-4A-U2-N2", "title": "角的度量（量角与画角）", "level": 2, "parentId": "KP-P-MATH-PEP-4A-U2", "order": 2 },
+
+    { "nodeId": "KP-P-MATH-PEP-4A-U3", "title": "第三单元 多位数乘两位数", "level": 1, "order": 3 },
+    { "nodeId": "KP-P-MATH-PEP-4A-U3-N1", "title": "口算乘法", "level": 2, "parentId": "KP-P-MATH-PEP-4A-U3", "order": 1 },
+    { "nodeId": "KP-P-MATH-PEP-4A-U3-N2", "title": "笔算乘法（多位数乘两位数）", "level": 2, "parentId": "KP-P-MATH-PEP-4A-U3", "order": 2 },
+    { "nodeId": "KP-P-MATH-PEP-4A-U3-N3", "title": "积的变化规律", "level": 2, "parentId": "KP-P-MATH-PEP-4A-U3", "order": 3 },
+    { "nodeId": "KP-P-MATH-PEP-4A-U3-N4", "title": "用估算解决问题", "level": 2, "parentId": "KP-P-MATH-PEP-4A-U3", "order": 4 },
+
+    { "nodeId": "KP-P-MATH-PEP-4A-U4", "title": "第四单元 加法模型和乘法模型", "level": 1, "order": 4 },
+    { "nodeId": "KP-P-MATH-PEP-4A-U4-N1", "title": "加法模型（总量=部分+部分）", "level": 2, "parentId": "KP-P-MATH-PEP-4A-U4", "order": 1 },
+    { "nodeId": "KP-P-MATH-PEP-4A-U4-N2", "title": "乘法模型：单价×数量=总价", "level": 2, "parentId": "KP-P-MATH-PEP-4A-U4", "order": 2 },
+    { "nodeId": "KP-P-MATH-PEP-4A-U4-N3", "title": "乘法模型：速度×时间=路程", "level": 2, "parentId": "KP-P-MATH-PEP-4A-U4", "order": 3 },
+    { "nodeId": "KP-P-MATH-PEP-4A-U4-N4", "title": "数量关系综合应用", "level": 2, "parentId": "KP-P-MATH-PEP-4A-U4", "order": 4 },
+
+    { "nodeId": "KP-P-MATH-PEP-4A-U5", "title": "第五单元 平行四边形和梯形", "level": 1, "order": 5 },
+    { "nodeId": "KP-P-MATH-PEP-4A-U5-N1", "title": "平行与垂直", "level": 2, "parentId": "KP-P-MATH-PEP-4A-U5", "order": 1 },
+    { "nodeId": "KP-P-MATH-PEP-4A-U5-N2", "title": "画垂线与点到直线的距离", "level": 2, "parentId": "KP-P-MATH-PEP-4A-U5", "order": 2 },
+    { "nodeId": "KP-P-MATH-PEP-4A-U5-N3", "title": "画平行线", "level": 2, "parentId": "KP-P-MATH-PEP-4A-U5", "order": 3 },
+    { "nodeId": "KP-P-MATH-PEP-4A-U5-N4", "title": "平行四边形的认识", "level": 2, "parentId": "KP-P-MATH-PEP-4A-U5", "order": 4 },
+    { "nodeId": "KP-P-MATH-PEP-4A-U5-N5", "title": "梯形的认识", "level": 2, "parentId": "KP-P-MATH-PEP-4A-U5", "order": 5 },
+
+    { "nodeId": "KP-P-MATH-PEP-4A-U6", "title": "第六单元 条形统计图", "level": 1, "order": 6 },
+    { "nodeId": "KP-P-MATH-PEP-4A-U6-N1", "title": "单式条形统计图", "level": 2, "parentId": "KP-P-MATH-PEP-4A-U6", "order": 1 },
+    { "nodeId": "KP-P-MATH-PEP-4A-U6-N2", "title": "复式条形统计图", "level": 2, "parentId": "KP-P-MATH-PEP-4A-U6", "order": 2 },
+
+    { "nodeId": "KP-P-MATH-PEP-4A-U7", "title": "第七单元 寻找宝藏", "level": 1, "order": 7 },
+    { "nodeId": "KP-P-MATH-PEP-4A-U7-N1", "title": "综合实践（题名待家长对照书本确认，可能为数学广角）", "level": 2, "parentId": "KP-P-MATH-PEP-4A-U7", "order": 1 },
+
+    { "nodeId": "KP-P-MATH-PEP-4A-U8", "title": "第八单元 复习与关联（总复习）", "level": 1, "order": 8 },
+    { "nodeId": "KP-P-MATH-PEP-4A-U8-N1", "title": "数与运算总复习", "level": 2, "parentId": "KP-P-MATH-PEP-4A-U8", "order": 1 },
+    { "nodeId": "KP-P-MATH-PEP-4A-U8-N2", "title": "图形与统计总复习", "level": 2, "parentId": "KP-P-MATH-PEP-4A-U8", "order": 2 }
+  ]
+}

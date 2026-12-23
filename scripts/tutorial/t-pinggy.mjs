@@ -1,0 +1,13 @@
+import { chromium } from "playwright";
+const U = process.env.U;
+const b = await chromium.launch();
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+const p = await ctx.newPage();
+await p.goto(`${U}/login`, { waitUntil: "domcontentloaded", timeout: 60000 });
+await p.waitForTimeout(4000);
+console.log("URL:", p.url());
+const txt = (await p.innerText("body")).replace(/\n{2,}/g, "\n").slice(0, 400);
+console.log("--- 页面内容 ---");
+console.log(txt);
+await p.screenshot({ path: "/tmp/pinggy-check.png" });
+await b.close();

@@ -1,0 +1,10 @@
+import { chromium } from "playwright";
+const b = await chromium.launch(); const p = await b.newPage({viewport:{width:390,height:844}});
+await p.goto("http://127.0.0.1:8803/login", {waitUntil:"domcontentloaded"});
+await p.fill('input[name="email"]', "admin@example.com");
+await p.fill('input[name="password"]', process.env.PW);
+await p.click('button[type="submit"]');
+await p.waitForTimeout(6000);
+console.log("URL:", p.url());
+console.log((await p.innerText("body")).replace(/\n{2,}/g,"\n").slice(0,600));
+await b.close();
