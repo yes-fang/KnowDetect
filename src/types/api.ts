@@ -185,7 +185,7 @@ export interface OpenAIInstance {
 type VendorConfigs = { [K in VendorProviderId]?: VendorConfig };
 
 export interface AppConfig extends VendorConfigs {
-    aiProvider: 'gemini' | 'openai' | 'azure' | 'anthropic' | 'minimax-code' | VendorProviderId;
+    aiProvider: 'gemini' | 'openai' | 'azure' | 'anthropic' | 'minimax-code' | 'workbuddy-cli' | VendorProviderId;
     allowRegistration?: boolean;
     /** 普通用户每天可发起的 AI 调用次数，0 表示不限制；管理员不受限制 */
     aiDailyLimit?: number;
@@ -218,6 +218,7 @@ export interface AppConfig extends VendorConfigs {
         model?: string;
     };
     minimaxCode?: MiniMaxCodeConfig;
+    workbuddyCli?: { model?: string; cliPath?: string };
     prompts?: {
         analyze?: string;
         similar?: string;

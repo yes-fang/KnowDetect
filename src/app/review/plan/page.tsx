@@ -35,6 +35,7 @@ interface Plan {
     days: number;
     examDate: string;
     subjects: PlanSubject[];
+    curriculumDisabled?: boolean;
 }
 
 const LEVEL_DOT = {
@@ -119,6 +120,11 @@ export default function ReviewPlanPage() {
                 </div>
             )}
 
+            {!loading && plan?.curriculumDisabled && (
+                <div className="rounded-lg border bg-muted/40 p-4 text-sm text-muted-foreground">
+                    当前账号未启用教材大纲，不按单元生成复习计划。可在首次引导或设置中选择教材范围；其他复习功能仍按知识点标签工作。
+                </div>
+            )}
             {!loading && plan && plan.subjects.map((subject) => (
                 <section key={subject.subject} className="space-y-2">
                     <h2 className="text-lg font-semibold">{subject.label}</h2>

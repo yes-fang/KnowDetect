@@ -25,8 +25,8 @@ export const GET = withUser(async () => {
             prisma.$queryRaw<{ n: unknown }[]>`SELECT COUNT(*) AS n FROM KpPrereq`,
             prisma.$queryRaw<{ n: unknown }[]>`SELECT COUNT(DISTINCT B) AS n FROM _ErrorItemToKnowledgeTag`,
             prisma.errorItem.count(),
-            prisma.$queryRaw<{ n: unknown }[]>`SELECT COUNT(*) AS n FROM ErrorAttribution`,
-            prisma.$queryRaw<{ n: unknown }[]>`SELECT COUNT(*) AS n FROM ErrorAttribution WHERE confidence >= 0.6`,
+            prisma.$queryRaw<{ n: unknown }[]>`SELECT COUNT(*) AS n FROM ErrorAttribution a INNER JOIN ErrorItem e ON e.id = a.itemId WHERE (a.behavior IS NOT NULL AND trim(a.behavior) != '') OR (a.ecode IS NOT NULL AND trim(a.ecode) != '')`,
+            prisma.$queryRaw<{ n: unknown }[]>`SELECT COUNT(*) AS n FROM ErrorAttribution a INNER JOIN ErrorItem e ON e.id = a.itemId WHERE a.confidence >= 0.6 AND (a.behavior IS NOT NULL AND trim(a.behavior) != '')`,
             prisma.$queryRaw<{ subject: string; nodes: unknown; items: unknown }[]>`
                 SELECT t.subject AS subject,
                        COUNT(DISTINCT t.id) AS nodes,

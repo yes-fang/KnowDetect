@@ -70,6 +70,8 @@ function isAiConfigured(): boolean {
             return !!config.anthropic?.apiKey;
         case "minimax-code":
             return true;
+        case "workbuddy-cli":
+            return true;
         default:
             return !!config[config.aiProvider]?.apiKey;
     }

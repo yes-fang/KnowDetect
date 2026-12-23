@@ -185,6 +185,13 @@ npm run knip                # unused files/exports check
 - `doc/PRIVACY.md`, `doc/EULA.md`: privacy and usage agreement
 - `doc/BACKGROUND_TASKS.md`, `doc/TABLE_RECOGNITION.md`: background tasks and table recognition
 
+## 🤖 Install/update with WorkBuddy or an AI agent
+
+- First install: `npm run agent:install` (install deps, generate Prisma, migrate DB, build; keeps `data/` and `config/`)
+- Update: `git pull --ff-only`, then `npm run agent:update` (keeps `data/` database and `config/` AI settings)
+- First login is forced into `/onboarding`: name, stage, current grade/semester, curriculum scope (built-in outline only offered for Grade 4 first semester; other grades can choose no outline), and at least one notebook
+- If WorkBuddy is installed and signed in on the same machine, onboarding detects its bundled `codebuddy` CLI and can use WorkBuddy built-in models/credits with no API key; it can also be selected under Settings → AI as `WorkBuddy CLI (local)`
+
 ## 📄 License and attribution
 
 This project is derived from an MIT-licensed open-source wrong-question notebook project. Original copyright notices and the full MIT license text are retained in [LICENSE](LICENSE). This project remains MIT-licensed; retain the notices in LICENSE when redistributing.

@@ -11,6 +11,7 @@ import { getDefaultPaperLevelGroupId } from "@/lib/paper-level";
 import { isValidFigureAlign, isValidFigureScale } from "@/lib/figure-scale";
 import { updateErrorItemSchema } from "@/lib/schemas/error-items";
 import { normalizeQuestionType } from "@/lib/question/question-type";
+import { enqueueAttributionEvent } from "@/lib/attribution/enqueue";
 import { parseFiguresJson } from "@/lib/question/figures";
 
 const logger = createLogger('api:error-items:id');
@@ -207,11 +208,22 @@ export const PUT = withUser(async (req: Request, { user, params }: RouteContext 
                 updateData.knowledgePoints = JSON.stringify(tagNames);
             }
 
-            return tx.errorItem.update({
+            const updatedItem = await tx.errorItem.update({
                 where: { id },
                 data: updateData,
                 include: { tags: true },
             });
+            // 题干/作答/答案/解析变化会让旧归因失效（尤其原来「待补作答」的题补录错答后）：
+            // 同事务排一次归因事件，由 outbox consumer 幂等覆盖 ErrorAttribution。
+            const nextQuestionText = questionText !== undefined ? questionText : errorItem.questionText;
+            const attributionAffected = questionText !== undefined
+                || answerText !== undefined
+                || analysis !== undefined
+                || wrongAnswerText !== undefined;
+            if (attributionAffected && nextQuestionText?.trim()) {
+                await enqueueAttributionEvent(tx, id, user.id);
+            }
+            return updatedItem;
         });
 
         return NextResponse.json(updated);

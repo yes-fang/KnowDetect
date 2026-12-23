@@ -42,8 +42,6 @@ import type { SaveQuestionResult } from "@/lib/question/question-save";
 import { questionSaveFailureToResponse } from "@/lib/question/question-save-response";
 import type { QuestionSaveFailure } from "@/lib/question/question-save-failure";
 import { suggestTagsForText } from "@/lib/tags/retag";
-import { getAIService } from "@/lib/ai";
-import { saveAttributions } from "@/lib/attribution/store";
 
 const logger = createLogger('import-tasks');
 
@@ -251,18 +249,8 @@ async function saveTask(task: ImportTask, user: User, input: unknown): Promise<S
     if (result.ok) {
         const body = result.item as unknown as Record<string, unknown>;
         logger.info({ taskId: task.id, errorItemId: body.id, duplicate: body.duplicate === true, saveMs }, 'Import task saved');
-        // 入库后当场归因（与「批改作业」同一套方法：error-attribution 的 12 类行为 + E1–E9）。
-        // 只在有学生错答时才归因——没有作答是信息缺失，不能硬判。
-        const itemId = typeof body.id === 'string' ? body.id : null;
-        const payload = parsed.success ? parsed.data : null;
-        if (itemId && payload && body.duplicate !== true) {
-            void attributeSavedItem(user, itemId, {
-                questionText: payload.questionText ?? '',
-                studentAnswer: payload.wrongAnswerText ?? '',
-                answerText: payload.answerText ?? '',
-                analysis: payload.analysis ?? null,
-            });
-        }
+        // 归因统一由 question-save 同事务写入的 OutboxEvent 交给 attribution/outbox-consumer，
+        // 这里不再直接调用 AI，避免同一条题重复归因/重复计费。
         return { ok: true, status: result.status === 'duplicate' ? 200 : 201, body };
     }
 
@@ -274,35 +262,6 @@ async function saveTask(task: ImportTask, user: User, input: unknown): Promise<S
     }));
     logger.warn({ taskId: task.id, error, saveMs }, 'Import task save failed');
     return { ok: false, failure: result.error };
-}
-
-/**
- * 入库后归因：复用 error-attribution（12 类行为错因 + E1–E9 编码），
- * 与「批改作业 confirm」同一口径；没有学生作答时不调用（信息缺失 ≠ 前置知识断层）。
- * 异步执行：不拖慢保存响应，失败只记日志，错题显示「未归因」。
- */
-async function attributeSavedItem(
-    user: Pick<User, 'id'>,
-    itemId: string,
-    input: { questionText: string; studentAnswer: string; answerText: string; analysis: string | null },
-): Promise<void> {
-    if (!input.studentAnswer.trim() || !input.answerText.trim()) return;
-    try {
-        const ai = await getAIService({ userId: user.id, kind: 'grade' });
-        const [output] = await ai.attributeErrorCauses([input]);
-        if (!output) return;
-        await saveAttributions([{
-            itemId,
-            behavior: output.behavior ?? null,
-            ecode: output.ecode ?? null,
-            evidence: output.evidence || '未归因',
-            confidence: output.confidence ?? 0,
-            model: 'ai',
-        }]);
-        logger.info({ itemId, behavior: output.behavior, ecode: output.ecode }, 'Import task attributed');
-    } catch (error) {
-        logger.warn({ error, itemId }, 'Import task attribution failed');
-    }
 }
 
 /** 自动入库：用识别结果直接保存 */

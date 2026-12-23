@@ -49,7 +49,7 @@ export interface TelemetryConfig {
 }
 
 export interface AppConfig extends VendorConfigs {
-    aiProvider: 'gemini' | 'openai' | 'azure' | 'anthropic' | 'minimax-code' | VendorProviderId;
+    aiProvider: 'gemini' | 'openai' | 'azure' | 'anthropic' | 'minimax-code' | 'workbuddy-cli' | VendorProviderId;
     allowRegistration?: boolean;
     /** 普通用户每天可发起的 AI 调用次数，0 表示不限制；管理员不受限制 */
     aiDailyLimit?: number;
@@ -87,6 +87,11 @@ export interface AppConfig extends VendorConfigs {
     };
     // MiniMax Code OAuth 渠道：模型与自动签到开关；登录凭据另存于 minimax-code.json
     minimaxCode?: MiniMaxCodeConfig;
+    // WorkBuddy 本机 CLI（复用已登录 WorkBuddy 内置模型/积分；无需 API Key）
+    workbuddyCli?: {
+        model?: string;
+        cliPath?: string;
+    };
     prompts?: {
         analyze?: string;
         similar?: string;

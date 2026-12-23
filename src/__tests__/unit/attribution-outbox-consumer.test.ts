@@ -74,6 +74,36 @@ describe('attribution outbox consumer (v2 P1-6)', () => {
         });
     });
 
+    it('没有学生作答 → 不调用 AI，写待补作答空行并标记完成', async () => {
+        mocks.findMany.mockResolvedValue([
+            { id: 'evt-noanswer', userId: 'u1', payload: '{"errorItemId":"ei-noanswer"}' },
+        ]);
+        mocks.findUnique.mockResolvedValue({
+            id: 'ei-noanswer',
+            userId: 'u1',
+            questionText: '3. 2+3=？',
+            answerText: '5',
+            analysis: '直接计算',
+            wrongAnswerText: '',
+        });
+        mocks.saveAttributions.mockResolvedValue(1);
+        await processOnce();
+        expect(mocks.getAIService).not.toHaveBeenCalled();
+        expect(mocks.saveAttributions).toHaveBeenCalledWith([
+            expect.objectContaining({
+                itemId: 'ei-noanswer',
+                behavior: null,
+                ecode: null,
+                evidence: '缺少学生作答，无法归因',
+                confidence: 0,
+            }),
+        ]);
+        expect(mocks.updateMany).toHaveBeenCalledWith({
+            where: { id: { in: ['evt-noanswer'] } },
+            data: expect.objectContaining({ processedAt: expect.any(Date) }),
+        });
+    });
+
     it('错题没有题干 → 直接标记完成，不调 AI', async () => {
         mocks.findMany.mockResolvedValue([
             { id: 'evt2', userId: 'u1', payload: '{"errorItemId":"ei2"}' },

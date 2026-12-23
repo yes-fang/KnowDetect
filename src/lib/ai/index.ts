@@ -6,6 +6,7 @@ import { OpenAIProvider } from "./openai-provider";
 import { AzureOpenAIProvider } from "./azure-provider";
 import { AnthropicProvider } from "./anthropic-provider";
 import { MiniMaxCodeProvider } from "./minimax-code-provider";
+import { WorkBuddyCliProvider } from "./workbuddy-cli-provider";
 import { isVendorProvider, resolveVendorConfig, VENDOR_PRESETS } from "./vendor-presets";
 import { limitModelConcurrency } from "./concurrency";
 import type { CompletionObserver } from "./completion";
@@ -87,6 +88,9 @@ function createProviderService(modelOverride?: string): { service: ObservableAIS
     } else if (provider === "minimax-code") {
         logger.info({ model: config.minimaxCode?.model }, 'Using MiniMax Code OAuth Provider');
         return { service: new MiniMaxCodeProvider(config.minimaxCode), key: concurrencyKey(provider, undefined, config.minimaxCode?.model) };
+    } else if (provider === "workbuddy-cli") {
+        logger.info({ path: config.workbuddyCli?.cliPath || 'auto' }, 'Using WorkBuddy CLI Provider');
+        return { service: new WorkBuddyCliProvider(config.workbuddyCli), key: concurrencyKey(provider, undefined, config.workbuddyCli?.model) };
     } else if (provider === "gemini") {
         logger.info('Using Gemini Provider');
         return { service: new GeminiProvider(config.gemini), key: concurrencyKey(provider, config.gemini?.baseUrl, config.gemini?.model) };

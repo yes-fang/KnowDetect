@@ -13,7 +13,7 @@ export interface NavItem {
 }
 
 /** 登录、注册与打印页不显示导航 */
-export const BARE_PATHS: RegExp[] = [/^\/login/, /^\/register/, /^\/setup/, /^\/print-preview/, /^\/exams\/[^/]+\/print/, /^\/handouts\/[^/]+\/print/, /^\/review\/print/];
+export const BARE_PATHS: RegExp[] = [/^\/login/, /^\/register/, /^\/setup/, /^\/onboarding/, /^\/print-preview/, /^\/exams\/[^/]+\/print/, /^\/handouts\/[^/]+\/print/, /^\/review\/print/];
 
 /** 底部导航与顶部导航共用的导航项列表（桌面按此顺序；常用项靠前） */
 export const NAV_ITEMS: NavItem[] = [

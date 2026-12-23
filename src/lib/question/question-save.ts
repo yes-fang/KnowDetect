@@ -12,6 +12,7 @@ import { needsQuestionGradeRecognition } from "@/lib/question/question-grade";
 import type { QuestionSaveFailure } from "@/lib/question/question-save-failure";
 import { classifyQuestionSaveError } from "@/lib/question/question-save-failure";
 import { syncItemSchedule } from "@/lib/review/schedule-store";
+import { enqueueAttributionEvent } from "@/lib/attribution/enqueue";
 import { createLogger } from "@/lib/logger";
 import { resolveOrCreateTags, inferTagScope } from "@/lib/tags/tag-resolver";
 import { normalizeMistakeStatusForSave } from "@/lib/question/mistake-status";
@@ -261,6 +262,11 @@ async function saveQuestionInner(user: User, body: ImportQuestionInput, options:
         // 物化复习排期：错题一入库就写入到期时间，复习列表直接查表（2026-11-17）
         await syncItemSchedule(written.id, tx);
         const duplicate = 'duplicate' in written && written.duplicate === true;
+        // 所有“新错题”入口（手动/单题/导入任务/Openclaw）统一排入归因任务，和错题写入同事务；
+        // 重复题不改题干/作答，不重复归因。
+        if (!duplicate && written.questionText?.trim()) {
+            await enqueueAttributionEvent(tx, written.id, user.id);
+        }
         // 与错题写入同一事务提交：调用方的关联记录（如识别任务标记已保存）失败时整笔回滚
         await options.afterWrite?.(tx, { id: written.id, duplicate });
         // 全局钩子（fork 扩展点）在 afterWrite 之后、同一事务内依次执行；抛错时整笔回滚

@@ -292,12 +292,43 @@ export async function processOnce(): Promise<void> {
     }
     if (jobs.length === 0) return;
 
+    // 没有学生作答的题不能调用模型硬猜（会浪费额度并产生噪声）：
+    // 直接落「待补作答」行（behavior/ecode 为空），补录错答后由 PATCH 重新排队。
+    const pendingJobs = jobs.filter((job) => !job.studentAnswer.trim());
+    const activeJobs = jobs.filter((job) => job.studentAnswer.trim());
+    if (pendingJobs.length > 0) {
+        await saveAttributions(pendingJobs.map((job) => ({
+            itemId: job.itemId,
+            behavior: null,
+            ecode: null,
+            evidence: "缺少学生作答，无法归因",
+            confidence: 0,
+            model: "pending",
+        })));
+        const pendingItemIds = new Set(pendingJobs.map((job) => job.itemId));
+        const pendingEventIds = events.filter((event) => {
+            try {
+                const payload = JSON.parse(event.payload) as { errorItemId?: string };
+                return !!payload.errorItemId && pendingItemIds.has(payload.errorItemId);
+            } catch {
+                return false;
+            }
+        }).map((event) => event.id);
+        if (pendingEventIds.length > 0) {
+            await prisma.outboxEvent.updateMany({
+                where: { id: { in: pendingEventIds } },
+                data: { processedAt: now },
+            });
+        }
+    }
+    if (activeJobs.length === 0) return;
+
     try {
-        const ai = await getAIService({ userId: jobs[0].userId, kind: "grade" });
+        const ai = await getAIService({ userId: activeJobs[0].userId, kind: "grade" });
         const outputs: import("@/lib/ai/error-attribution").AttributionOutput[] = [];
         const CHUNK = 8;
-        for (let start = 0; start < jobs.length; start += CHUNK) {
-            const slice = jobs.slice(start, start + CHUNK);
+        for (let start = 0; start < activeJobs.length; start += CHUNK) {
+            const slice = activeJobs.slice(start, start + CHUNK);
             const result = await ai.attributeErrorCauses(
                 slice.map((job) => ({
                     questionText: job.questionText,
@@ -309,31 +340,31 @@ export async function processOnce(): Promise<void> {
             outputs.push(...result);
         }
         // 输出与输入按序一一对应（provider 契约）；数量不符的轮次丢弃，避免错位
-        if (outputs.length !== jobs.length) {
-            logger.warn({ want: jobs.length, got: outputs.length }, "Attribution outbox: output count mismatch, keep events pending");
+        if (outputs.length !== activeJobs.length) {
+            logger.warn({ want: activeJobs.length, got: outputs.length }, "Attribution outbox: output count mismatch, keep events pending");
             return;
         }
         // 关键：attributeErrorCauses 失败时不抛异常，而是整批返回
         // { behavior:null, ecode:null, evidence:'归因失败', confidence:0 } 兜底。
         // 识别出失败项：不写脏行、不标 done、事件留池等账号恢复后重试。
         const failedItemIds = new Set(
-            jobs.filter((_, index) => {
+            activeJobs.filter((_, index) => {
                 const out = outputs[index];
                 return !out || (out.behavior === null && out.ecode === null && (out.evidence ?? "").includes("归因失败"));
             }).map((job) => job.itemId),
         );
-        if (failedItemIds.size === jobs.length) {
+        if (failedItemIds.size === activeJobs.length) {
             // 整批失败：不写 ErrorAttribution（避免「归因失败」脏行），事件留池
-            logger.warn({ total: jobs.length }, "Attribution outbox: all failed (likely AI auth/gateway), keep events pending");
+            logger.warn({ total: activeJobs.length }, "Attribution outbox: all failed (likely AI auth/gateway), keep events pending");
             runtime.backoffMs = Math.min(runtime.backoffMs * 2, MAX_BACKOFF_MS);
             return;
         }
         // 只保存成功的子集，避免把失败项盖成「归因失败」脏行
-        const okIndices = jobs.map((job, index) => (failedItemIds.has(job.itemId) ? -1 : index)).filter((i) => i >= 0);
-        const successfulJobs = okIndices.map((index) => jobs[index]);
+        const okIndices = activeJobs.map((job, index) => (failedItemIds.has(job.itemId) ? -1 : index)).filter((i) => i >= 0);
+        const successfulJobs = okIndices.map((index) => activeJobs[index]);
         const written = await saveAttributions(
             okIndices.map((index) => ({
-                itemId: jobs[index].itemId,
+                itemId: activeJobs[index].itemId,
                 behavior: outputs[index]?.behavior ?? null,
                 ecode: outputs[index]?.ecode ?? null,
                 evidence: outputs[index]?.evidence ?? "未归因",
@@ -359,7 +390,7 @@ export async function processOnce(): Promise<void> {
             });
         }
         logger.info(
-            { wrote: written, total: jobs.length, done: doneEventIds.length, failed: failedItemIds.size },
+            { wrote: written, total: activeJobs.length, done: doneEventIds.length, failed: failedItemIds.size },
             "Attribution outbox: batch attributed",
         );
         // 退避：本轮有失败（AI 网关 401/超时等）时，延长下轮轮询，避免每 30s 锤一次网关。
@@ -372,7 +403,7 @@ export async function processOnce(): Promise<void> {
     } catch (error) {
         // 失败不清 processedAt：事件留在池里，下轮自动重试
         runtime.backoffMs = Math.min(runtime.backoffMs * 2, MAX_BACKOFF_MS);
-        logger.warn({ error, events: jobs.length, backoffMs: runtime.backoffMs }, "Attribution outbox: batch failed, will retry later");
+        logger.warn({ error, events: activeJobs.length, backoffMs: runtime.backoffMs }, "Attribution outbox: batch failed, will retry later");
     }
 }
 

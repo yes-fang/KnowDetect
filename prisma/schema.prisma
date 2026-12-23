@@ -23,6 +23,8 @@ model User {
   enrollmentYear Int?
   gradeRecognitionMode String @default("fixed") // 录入年级规则：fixed 固定，ai 按题目识别
   fixedGradeSemester String? // 固定年级学期，未指定时沿用账户当前年级
+  onboardingCompletedAt DateTime? // 首次登录引导（基本信息/教材范围/错题本）完成时间；null = 未完成
+  curriculumMode String? // 教材范围：builtin_4a=内置四年级上册，none=暂不使用教材大纲
 
   role      String   @default("user") // "admin" or "user"
   isActive  Boolean  @default(true)   // 用户是否启用

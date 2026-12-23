@@ -52,6 +52,7 @@ export function AiProviderSettings({ config, setConfig, loading, saving, onSave 
                         {/* MiniMax Code OAuth 排在第 2 位，紧跟 MiniMax 官方渠道 */}
                         <SelectItem value="minimax">{getVendorName("minimax", language)}</SelectItem>
                         <SelectItem value="minimax-code">MiniMax Code OAuth</SelectItem>
+                        <SelectItem value="workbuddy-cli">WorkBuddy CLI（本机）</SelectItem>
                         {VENDOR_PROVIDER_IDS.filter((id) => id !== 'minimax').map((id) => (
                             <SelectItem key={id} value={id}>{getVendorName(id, language)}</SelectItem>
                         ))}
@@ -72,6 +73,11 @@ export function AiProviderSettings({ config, setConfig, loading, saving, onSave 
                 <GeminiSettings value={config.gemini} onChange={(gemini) => setConfig(prev => ({ ...prev, gemini }))} />
             )}
 
+            {config.aiProvider === 'workbuddy-cli' && (
+                <div className="rounded-lg border p-3 text-xs text-muted-foreground">
+                    使用本机 WorkBuddy 桌面端自带的 codebuddy CLI（已登录的 WorkBuddy 账号与积分），无需填写 API Key；需在已安装并登录 WorkBuddy 的电脑上运行。
+                </div>
+            )}
             {config.aiProvider === 'minimax-code' && (
                 <MiniMaxCodeSettings value={config.minimaxCode} onChange={(minimaxCode) => setConfig(prev => ({ ...prev, minimaxCode }))} />
             )}
