@@ -7,7 +7,7 @@ import path from "node:path";
 import { BaseAIProvider } from "./base-provider";
 import type { CompletionRequest } from "./base-provider";
 import type { CompletionResult } from "./completion";
-import { detectWorkbuddyCli } from "./workbuddy-cli";
+import { resolveWorkbuddyCli } from "./workbuddy-cli";
 import { createLogger } from "../logger";
 
 const logger = createLogger("ai:workbuddy-cli");
@@ -82,33 +82,40 @@ export class WorkBuddyCliProvider extends BaseAIProvider {
     }
 
     protected async complete(request: CompletionRequest): Promise<CompletionResult> {
-        const cli = this.cliPath || detectWorkbuddyCli()?.path;
-        if (!cli) {
-            throw new Error("WORKBUDDY_CLI_NOT_FOUND: 未检测到本机 WorkBuddy / codebuddy CLI");
+        const info = resolveWorkbuddyCli(this.cliPath);
+        if (!info) {
+            throw new Error("WORKBUDDY_CLI_NOT_FOUND: 未检测到本机 WorkBuddy / codebuddy CLI（需要同机安装并登录 WorkBuddy 桌面端）");
         }
+        const cli = info.path;
         const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "knowdetect-workbuddy-"));
         try {
             let prompt = request.user;
             const args = [
-                "-p", "",
+                "-p",
                 "--output-format", "json",
-                "--max-turns", "1",
-                "--append-system-prompt", request.system,
+                "-y",
+                "--max-turns", request.image ? "4" : "1",
             ];
+            if (request.system?.trim()) {
+                args.push("--append-system-prompt", request.system);
+            }
             if (request.image) {
                 const { data, ext } = dataUrlToFile(request.image.base64, request.image.mimeType);
                 const imagePath = path.join(tempDir, `question.${ext}`);
                 await fs.writeFile(imagePath, data);
                 prompt += `\n\n【本题图片】已保存到本地文件：${imagePath}\n请先使用 ViewImage 工具查看这张图片，再完成任务。`;
-                args.push("--allowedTools", "Read,ViewImage", "-y");
+                args.push("--allowedTools", "Read,ViewImage");
             }
-            args[1] = prompt;
+            const command = info.useNode ? process.execPath : cli;
+            const spawnArgs = info.useNode ? [cli, ...args] : args;
+            const useShell = !info.useNode && process.platform === "win32" && /\.(cmd|bat)$/i.test(cli);
             const stdout = await new Promise<string>((resolve, reject) => {
-                const child = spawn(cli, args, {
+                const child = spawn(command, spawnArgs, {
                     cwd: tempDir,
                     env: { ...process.env },
                     windowsHide: true,
-                    stdio: ["ignore", "pipe", "pipe"],
+                    shell: useShell,
+                    stdio: ["pipe", "pipe", "pipe"],
                 });
                 let out = "";
                 let err = "";
@@ -132,6 +139,8 @@ export class WorkBuddyCliProvider extends BaseAIProvider {
                 child.stdout.on("data", (chunk: Buffer) => { out += chunk.toString("utf8"); });
                 child.stderr.on("data", (chunk: Buffer) => { err += chunk.toString("utf8"); });
                 child.on("error", (error) => finish(() => reject(error)));
+                child.stdin.on("error", () => undefined);
+                child.stdin.end(prompt, "utf8");
                 child.on("close", (code) => {
                     if (code !== 0) {
                         logger.warn({ code, stderr: err.slice(0, 500) }, "WorkBuddy CLI exited with error");

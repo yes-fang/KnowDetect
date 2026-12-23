@@ -4,6 +4,7 @@ import { GeminiProvider } from '@/lib/ai/gemini-provider';
 import { AzureOpenAIProvider } from '@/lib/ai/azure-provider';
 import { AnthropicProvider, DEFAULT_ANTHROPIC_MODEL } from '@/lib/ai/anthropic-provider';
 import { MiniMaxCodeProvider } from '@/lib/ai/minimax-code-provider';
+import { WorkBuddyCliProvider } from '@/lib/ai/workbuddy-cli-provider';
 import { DEFAULT_MINIMAX_CODE_MODEL } from '@/lib/minimax-code/constants';
 import { isVendorProvider, resolveVendorConfig } from '@/lib/ai/vendor-presets';
 import { withAdmin } from '@/lib/api-handler';
@@ -28,7 +29,7 @@ async function handlePost(request: Request) {
         }
         const { provider, apiKey, baseUrl, model, endpoint, deploymentName, apiVersion, language = 'zh' } = parsed.data;
 
-        if (!apiKey && provider !== 'minimax-code') {
+        if (!apiKey && provider !== 'minimax-code' && provider !== 'workbuddy-cli') {
             return NextResponse.json({ error: 'Missing provider or apiKey' }, { status: 400 });
         }
 
@@ -82,6 +83,13 @@ async function handlePost(request: Request) {
                     textSupport = true;
                     visionSupport = true;
                     modelInfo = model || DEFAULT_MINIMAX_CODE_MODEL;
+                }
+            } else if (provider === 'workbuddy-cli') {
+                const result = await new WorkBuddyCliProvider({ model }).analyzeImage(TEST_IMAGE_BASE64, TEST_IMAGE_MIME, language);
+                if (result.questionText || result.analysis) {
+                    textSupport = true;
+                    visionSupport = true;
+                    modelInfo = model || 'WorkBuddy CLI';
                 }
             } else if (isVendorProvider(provider)) {
                 const vendorConfig = resolveVendorConfig(provider, { apiKey, baseUrl, model });
@@ -167,6 +175,12 @@ async function handlePost(request: Request) {
                     if (result.questionText) {
                         textSupport = true;
                         modelInfo = model || DEFAULT_MINIMAX_CODE_MODEL;
+                    }
+                } else if (provider === 'workbuddy-cli') {
+                    const result = await new WorkBuddyCliProvider({ model }).generateSimilarQuestion('1+1=?', ['基础算术'], language, 'easy');
+                    if (result.questionText) {
+                        textSupport = true;
+                        modelInfo = model || 'WorkBuddy CLI';
                     }
                 } else if (isVendorProvider(provider)) {
                     const vendorConfig = resolveVendorConfig(provider, { apiKey, baseUrl, model });

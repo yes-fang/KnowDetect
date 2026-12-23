@@ -4,7 +4,7 @@ import type { VendorProviderId } from "@/lib/ai/vendor-presets";
 
 /** /api/ai/test 的请求体 */
 export interface AITestRequest {
-    provider: 'openai' | 'gemini' | 'azure' | 'anthropic' | 'minimax-code' | VendorProviderId;
+    provider: 'openai' | 'gemini' | 'azure' | 'anthropic' | 'minimax-code' | 'workbuddy-cli' | VendorProviderId;
     /** MiniMax Code 使用已登录的凭据，不需要 apiKey */
     apiKey?: string;
     baseUrl?: string;
@@ -56,6 +56,11 @@ export function buildConnectionTestRequest(config: AppConfig, language: string):
     // MiniMax Code 使用服务端保存的登录凭据，只需要模型
     if (provider === 'minimax-code') {
         return { ok: true, body: { provider, model: config.minimaxCode?.model, language } };
+    }
+
+    // WorkBuddy CLI 使用本机已登录 WorkBuddy 的凭据，不需要 API Key
+    if (provider === 'workbuddy-cli') {
+        return { ok: true, body: { provider, model: config.workbuddyCli?.model, language } };
     }
 
     // Gemini、Anthropic 与国产大模型渠道的配置结构相同：apiKey、baseUrl、model

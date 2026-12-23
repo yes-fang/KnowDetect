@@ -44,6 +44,14 @@ describe('设置页连接测试请求', () => {
         });
     });
 
+    it('WorkBuddy CLI 使用本机凭据，不需要 API Key', () => {
+        const config: AppConfig = { aiProvider: 'workbuddy-cli', workbuddyCli: { model: 'workbuddy-cli' } };
+        expect(buildConnectionTestRequest(config, 'zh')).toEqual({
+            ok: true,
+            body: { provider: 'workbuddy-cli', model: 'workbuddy-cli', language: 'zh' },
+        });
+    });
+
     it('缺少 API Key 或 Azure 配置不完整时返回错误码', () => {
         expect(buildConnectionTestRequest({ aiProvider: 'gemini' }, 'zh')).toEqual({ ok: false, error: 'API_KEY_REQUIRED' });
         expect(buildConnectionTestRequest({ aiProvider: 'openai', openai: { instances: [] } }, 'zh')).toEqual({ ok: false, error: 'API_KEY_REQUIRED' });

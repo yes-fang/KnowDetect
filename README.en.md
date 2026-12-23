@@ -190,7 +190,7 @@ npm run knip                # unused files/exports check
 - First install: `npm run agent:install` (install deps, generate Prisma, migrate DB, build; keeps `data/` and `config/`)
 - Update: `git pull --ff-only`, then `npm run agent:update` (keeps `data/` database and `config/` AI settings)
 - Fresh installs create a default admin: username `admin` / password `admin` (login accepts email or username); the first login must change the password, then enters `/onboarding` for name, stage, grade/semester, curriculum scope (built-in outline only for Grade 4 first semester), and at least one notebook
-- If WorkBuddy is installed and signed in on the same machine, onboarding detects its bundled `codebuddy` CLI and can use WorkBuddy built-in models/credits with no API key; it can also be selected under Settings → AI as `WorkBuddy CLI (local)`
+- If WorkBuddy is installed and signed in on the same machine, onboarding detects its bundled `codebuddy` CLI (e.g. `C:\Program Files\WorkBuddy\resources\app.asar.unpacked\cli\bin\codebuddy`, including `versions\<version>` layouts; run with local Node) and can use WorkBuddy built-in models/credits with no API key; it can also be selected under Settings → AI as `WorkBuddy CLI (local)`. The KnowDetect server must run on the same machine as the WorkBuddy desktop app
 
 ## 📄 License and attribution
 
