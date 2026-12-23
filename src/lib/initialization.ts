@@ -1,4 +1,6 @@
 import { acceptEula } from "@/lib/eula/server";
+import { hash } from "bcryptjs";
+import { DEFAULT_ADMIN_EMAIL, DEFAULT_ADMIN_PASSWORD } from "@/lib/default-admin";
 import { prisma } from "@/lib/prisma";
 import { readInitialAdmin, removeInitialAdmin } from "@/lib/initial-admin";
 import { createLogger } from "@/lib/logger";
@@ -54,6 +56,37 @@ async function createPresetAdmin(): Promise<boolean> {
     return true;
 }
 
+
+/** 全新安装自动创建默认管理员：用户名 admin / 密码 admin；首次登录由 mustChangePassword 强制改密 */
+async function createDefaultAdmin(): Promise<boolean> {
+    const existing = await prisma.user.findUnique({ where: { email: DEFAULT_ADMIN_EMAIL }, select: { id: true, role: true } });
+    if (existing) {
+        if (existing.role === "admin") return false;
+        logger.error({ email: DEFAULT_ADMIN_EMAIL }, "Default admin email is occupied by a non-admin user; falling back to the setup link");
+        return false;
+    }
+    const user = await prisma.user.create({
+        data: {
+            email: DEFAULT_ADMIN_EMAIL,
+            name: "Admin",
+            password: await hash(DEFAULT_ADMIN_PASSWORD, 12),
+            role: "admin",
+            isActive: true,
+        },
+        select: { id: true, email: true },
+    });
+    removeSetupToken();
+    removeInitialAdmin();
+    logger.warn({ userId: user.id, login: "admin", password: "admin" }, "已创建默认管理员 admin / admin；首次登录必须修改密码");
+    try {
+        await acceptEula({ acceptedBy: "preset", trigger: "install" });
+    } catch (error) {
+        logger.error({ error }, "Failed to save default admin EULA consent");
+    }
+    await recordEvent("app_installed", { method: "preset-admin" });
+    return true;
+}
+
 /**
  * 服务启动时调用：尚未初始化时，优先使用安装程序预设的管理员；
  * 没有预设时生成令牌并在日志中打印初始化链接。已初始化时删除残留的令牌和预设文件
@@ -66,6 +99,7 @@ export async function announceSetupLink(): Promise<void> {
             return;
         }
         if (await createPresetAdmin()) return;
+        if (await createDefaultAdmin()) return;
         const link = setupLinkFor(ensureSetupToken());
         // 未配置 NEXTAUTH_URL 时链接主机为 localhost，从其他设备访问需换成服务器地址
         const hostHint = process.env.NEXTAUTH_URL ? "" : "（从其他设备访问时，把 localhost 换成服务器的 IP 或域名）";

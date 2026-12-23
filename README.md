@@ -189,7 +189,7 @@ npm run knip                # 未使用文件/导出自检
 
 - 首次安装：`npm run agent:install`（安装依赖、生成 Prisma、迁移数据库、构建；保留 `data/` 与 `config/`）
 - 更新：先 `git pull --ff-only`，再执行 `npm run agent:update`（不会删除错题库 `data/` 和 AI 配置 `config/`）
-- 首次登录会强制进入 `/onboarding` 引导页：填写姓名、学段、当前年级/学期，选择教材范围（内置大纲仅在四年级上册可选；其他年级可选择暂不使用大纲），并创建至少一个错题本
+- 全新安装会自动创建默认管理员：用户名 `admin` / 密码 `admin`（登录框支持「邮箱 / 用户名」）；首次登录必须修改密码，随后进入 `/onboarding` 引导页填写姓名、学段、当前年级/学期，选择教材范围（内置大纲仅在四年级上册可选；其他年级可选择暂不使用大纲），并创建至少一个错题本
 - 本机已安装并登录 WorkBuddy 时，引导页会自动检测 WorkBuddy 自带的 `codebuddy` CLI，可直接使用 WorkBuddy 内置模型与积分，无需填写 API Key；也可在「设置 → AI 设置」选择 `WorkBuddy CLI（本机）`
 
 ## 📄 许可与来源

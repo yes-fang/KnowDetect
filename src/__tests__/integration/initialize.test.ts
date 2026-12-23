@@ -228,11 +228,11 @@ describe('POST /api/initialize', () => {
         expect(await database.user.count({ where: { role: 'admin' } })).toBe(1);
     });
 
-    it('拒绝过短的密码和旧的默认密码 123456', async () => {
+    it('拒绝过短的密码和默认密码 admin', async () => {
         const token = ensureSetupToken();
 
         expect((await initialize({ ...valid(token), password: '12345' })).status).toBe(400);
-        expect((await initialize({ ...valid(token), password: '123456' })).status).toBe(400);
+        expect((await initialize({ ...valid(token), password: 'admin' })).status).toBe(400);
         expect(await database.user.count()).toBe(0);
     });
 

@@ -28,11 +28,11 @@ const jwt = authOptions.callbacks!.jwt! as unknown as (params: { token: JWT; use
 const adminRow = { id: 'admin-1', email: 'admin@localhost', name: 'Admin', role: 'admin', isActive: true, password: 'hashed' };
 
 describe('isDefaultAdminPassword', () => {
-    it('只有管理员使用 123456 时才算默认密码', () => {
-        expect(isDefaultAdminPassword('admin', '123456')).toBe(true);
+    it('只有管理员使用 admin 时才算默认密码', () => {
+        expect(isDefaultAdminPassword('admin', 'admin')).toBe(true);
         expect(isDefaultAdminPassword('admin', 'another-pass')).toBe(false);
-        expect(isDefaultAdminPassword('user', '123456')).toBe(false);
-        expect(isDefaultAdminPassword(undefined, '123456')).toBe(false);
+        expect(isDefaultAdminPassword('user', 'admin')).toBe(false);
+        expect(isDefaultAdminPassword(undefined, 'admin')).toBe(false);
     });
 });
 
@@ -45,7 +45,7 @@ describe('authorize 默认密码标记', () => {
     it('管理员用默认密码登录时标记必须改密', async () => {
         mocks.findUnique.mockResolvedValue(adminRow);
 
-        const user = await authorize('admin@localhost', '123456');
+        const user = await authorize('admin@localhost', 'admin');
 
         expect(user?.mustChangePassword).toBe(true);
     });
@@ -58,10 +58,10 @@ describe('authorize 默认密码标记', () => {
         expect(user?.mustChangePassword).toBe(false);
     });
 
-    it('普通用户即使密码是 123456 也不标记', async () => {
+    it('普通用户即使密码是 admin 也不标记', async () => {
         mocks.findUnique.mockResolvedValue({ ...adminRow, role: 'user' });
 
-        const user = await authorize('user@example.com', '123456');
+        const user = await authorize('user@example.com', 'admin');
 
         expect(user?.mustChangePassword).toBe(false);
     });
@@ -84,7 +84,7 @@ describe('jwt 回调', () => {
 
         const token = await jwt({ token: { id: 'admin-1', mustChangePassword: true } as JWT, trigger: 'update' });
 
-        expect(mocks.compare).toHaveBeenCalledWith('123456', 'hashed-new');
+        expect(mocks.compare).toHaveBeenCalledWith('admin', 'hashed-new');
         expect(token.mustChangePassword).toBe(false);
     });
 

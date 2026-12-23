@@ -16,7 +16,7 @@ import { usePageTitle } from "@/lib/page-title";
 
 export default function LoginPage() {
     const router = useRouter();
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     usePageTitle(t.pageTitle.login);
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -84,12 +84,14 @@ export default function LoginPage() {
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div className="space-y-2">
                             <label htmlFor="email" className="text-sm font-medium">
-                                {t.auth?.email || 'Email'}
+                                {language === 'en' ? 'Email or username' : '邮箱 / 用户名'}
                             </label>
                             <Input
                                 id="email"
                                 name="email"
-                                type="email"
+                                type="text"
+                                autoComplete="username"
+                                placeholder={language === 'en' ? 'admin or you@example.com' : 'admin 或 邮箱'}
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 required

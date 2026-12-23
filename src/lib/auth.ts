@@ -41,7 +41,7 @@ export const authOptions: NextAuthOptions = {
         CredentialsProvider({
             name: "Credentials",
             credentials: {
-                email: { label: "Email", type: "email" },
+                email: { label: "Email or username", type: "text" },
                 password: { label: "Password", type: "password" }
             },
             async authorize(credentials, req) {
@@ -63,9 +63,11 @@ export const authOptions: NextAuthOptions = {
                     if (ip) loginIpLimiter.hit(ip);
                 };
 
+                const rawLogin = credentials.email.trim();
+                const loginEmail = rawLogin.includes("@") ? rawLogin : `${rawLogin.toLowerCase()}@localhost`;
                 const user = await prisma.user.findUnique({
                     where: {
-                        email: credentials.email
+                        email: loginEmail
                     }
                 })
 
