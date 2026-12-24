@@ -13,15 +13,17 @@ type EditorMode = "source" | "preview";
 interface MarkdownEditorProps extends Omit<ComponentProps<"textarea">, "value" | "onChange"> {
     value: string;
     onChange: (value: string) => void;
+    /** 默认显示源代码还是渲染后的预览；默认 source 保持录入习惯 */
+    defaultMode?: EditorMode;
 }
 
 /**
  * 支持 Markdown 与 LaTeX 的编辑框：可在「源代码」和「预览」之间切换，
  * 预览与题目页面使用同一个渲染器，所见即最终显示效果。
  */
-export function MarkdownEditor({ value, onChange, className, ...textareaProps }: MarkdownEditorProps) {
+export function MarkdownEditor({ value, onChange, className, defaultMode = "source", ...textareaProps }: MarkdownEditorProps) {
     const { t } = useLanguage();
-    const [mode, setMode] = useState<EditorMode>("source");
+    const [mode, setMode] = useState<EditorMode>(defaultMode);
     const panelId = useId();
 
     const tabs: { mode: EditorMode; label: string; icon: typeof Code2 }[] = [

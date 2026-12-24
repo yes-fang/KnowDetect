@@ -97,7 +97,7 @@ export function CorrectionEditor({ initialData, onSave, onCancel, imagePreview, 
         const key = typeof data.difficultyStars === "number" && data.difficultyStars >= 4 ? "b" : "a";
         return paperGroups.find((g) => g.key === key && g.isActive)?.id || "";
     })();
-    const paperLevel = data.paperLevel ?? defaultPaperLevelId;
+    const paperLevel = data.paperLevel || defaultPaperLevelId;
     const [isReanswering, setIsReanswering] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     // GeoGebra 动态演示默认关闭，用户在设置中开启后才显示
@@ -209,6 +209,7 @@ export function CorrectionEditor({ initialData, onSave, onCancel, imagePreview, 
             <MarkdownEditor
                 value={data.questionText}
                 onChange={(questionText) => update({ questionText })}
+                defaultMode="preview"
                 className="min-h-[150px] font-mono text-sm"
                 placeholder={markdownPlaceholder}
             />
@@ -254,13 +255,13 @@ export function CorrectionEditor({ initialData, onSave, onCancel, imagePreview, 
     const answerBlock = (
         <div className="space-y-2">
             <Label>{t.editor.answer}</Label>
-            <MarkdownEditor value={data.answerText} onChange={(answerText) => update({ answerText })} className={`${editorHeight} font-mono text-sm`} placeholder={markdownPlaceholder} />
+            <MarkdownEditor value={data.answerText} onChange={(answerText) => update({ answerText })} defaultMode="preview" className={`${editorHeight} font-mono text-sm`} placeholder={markdownPlaceholder} />
         </div>
     );
     const analysisBlock = (
         <div className="space-y-2">
             <Label>{t.editor.analysis}</Label>
-            <MarkdownEditor value={data.analysis} onChange={(analysis) => update({ analysis })} className={`${analysisHeight} font-mono text-sm`} placeholder={markdownPlaceholder} />
+            <MarkdownEditor value={data.analysis} onChange={(analysis) => update({ analysis })} defaultMode="preview" className={`${analysisHeight} font-mono text-sm`} placeholder={markdownPlaceholder} />
         </div>
     );
 

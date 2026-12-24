@@ -136,11 +136,12 @@ async function saveQuestionInner(user: User, body: ImportQuestionInput, options:
     // 有自动裁出的配图也算图形题（否则详情页不会显示配图区块）
     const hasFigure = !!body.hasFigure || figureSvg !== null || !!figureImageUrl;
 
-    // 校验传入的 paperLevel 是否有效（不创建分组，分组在事务内按需创建）
+    // 校验传入的 paperLevel 是否有效（空串按未选择处理，分组在事务内按需创建）
+    const requestedPaperLevel = typeof paperLevel === "string" ? paperLevel.trim() : "";
     let resolvedPaperLevel: string | null = null;
-    if (paperLevel !== null && paperLevel !== undefined) {
+    if (requestedPaperLevel) {
         const group = await prisma.paperGroup.findFirst({
-            where: { id: paperLevel, userId: user.id, isActive: true },
+            where: { id: requestedPaperLevel, userId: user.id, isActive: true },
             select: { id: true },
         });
         if (!group) {

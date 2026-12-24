@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { withUser } from "@/lib/api-handler";
 import type { AuthenticatedContext } from "@/lib/api-handler";
 import { validationError } from "@/lib/api-errors";
+import { ensureDefaultPaperGroups } from "@/lib/paper-level";
 
 const createSchema = z.object({
     name: z.string().trim().min(1).max(30),
@@ -11,6 +12,9 @@ const createSchema = z.object({
 });
 
 async function handleGet(_req: Request, { user }: AuthenticatedContext) {
+    // 新用户第一次打开录入/校对页时还没有卷别分组，这里幂等补齐 A卷/B卷/其他，
+    // 否则前端会把空值或旧 id 传给保存接口，报「所选卷别分组不可用」。
+    await ensureDefaultPaperGroups(user.id);
     const groups = await prisma.paperGroup.findMany({
         where: { userId: user.id },
         orderBy: [{ order: "asc" }, { createdAt: "asc" }],
