@@ -12,13 +12,13 @@ import { usePageTitle } from "@/lib/page-title";
 import { apiClient } from "@/lib/api-client";
 import { frontendLogger } from "@/lib/frontend-logger";
 import { gradesForStage } from "@/lib/grade-options";
+import { useMiniMaxCodeAccount } from "@/lib/hooks/use-minimax-code-account";
 import { STAGE_SUBJECTS, SUBJECT_DISPLAY_NAMES, type NotebookSubject } from "@/lib/notebook-scope";
 
 interface OnboardingStatus {
     completed: boolean;
     user: { name: string; email: string; educationStage: string; fixedGradeSemester: string; curriculumMode: string };
     notebooks: string[];
-    workbuddy: { detected: boolean; version: string | null };
 }
 
 const STAGES = ["primary", "junior_high", "senior_high", "university"] as const;
@@ -41,9 +41,9 @@ export default function OnboardingPage() {
     const [semester, setSemester] = useState<"上" | "下">("上");
     const [curriculumMode, setCurriculumMode] = useState<"builtin_4a" | "none">("none");
     const [subjectKeys, setSubjectKeys] = useState<string[]>(["math", "chinese", "english", "science"]);
-    const [useWorkbuddyCli, setUseWorkbuddyCli] = useState(false);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
+    const minimax = useMiniMaxCodeAccount();
 
     useEffect(() => {
         apiClient.get<OnboardingStatus>("/api/onboarding")
@@ -66,7 +66,6 @@ export default function OnboardingPage() {
                 const existing = data.notebooks.filter((key) => allowed.includes(key as NotebookSubject));
                 const nextSubjects = existing.length > 0 ? existing : allowed.filter((key) => ["math", "chinese", "english", "science"].includes(key));
                 setSubjectKeys(nextSubjects.length > 0 ? nextSubjects : allowed.slice(0, 1));
-                setUseWorkbuddyCli(data.workbuddy.detected);
             })
             .catch((err) => {
                 frontendLogger.error("[Onboarding]", "load failed", { error: err });
@@ -108,7 +107,7 @@ export default function OnboardingPage() {
         try {
             await apiClient.post("/api/onboarding", {
                 name: name.trim(), educationStage, fixedGradeSemester, curriculumMode,
-                subjectKeys, useWorkbuddyCli: status?.workbuddy.detected ? useWorkbuddyCli : false,
+                subjectKeys,
             });
             router.replace("/");
             router.refresh();
@@ -197,21 +196,37 @@ export default function OnboardingPage() {
                             </div>
                         </section>
 
-                        <section className="space-y-2">
-                            <h2 className="text-sm font-semibold">{zh ? "④ AI 服务" : "4. AI service"}</h2>
-                            {status.workbuddy.detected ? (
-                                <label className="flex cursor-pointer items-start gap-2 rounded-md border p-3 text-sm">
-                                    <input type="checkbox" checked={useWorkbuddyCli} onChange={(e) => setUseWorkbuddyCli(e.target.checked)} className="mt-1" />
-                                    <span>
-                                        <span className="font-medium">{zh ? "使用本机 WorkBuddy 内置模型与积分（无需 API Key）" : "Use local WorkBuddy built-in model & credits (no API key)"}</span>
-                                        <span className="block text-xs text-muted-foreground">{zh ? `已检测到 WorkBuddy CLI（${status.workbuddy.version || "unknown"}）` : `Detected WorkBuddy CLI (${status.workbuddy.version || "unknown"})`}</span>
-                                    </span>
-                                </label>
-                            ) : (
-                                <p className="rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground">
-                                    {zh ? "未检测到本机 WorkBuddy CLI；可先完成设置，之后在 设置 → AI 设置 配置 API 渠道或 MiniMax Code 登录。" : "No local WorkBuddy CLI detected; configure AI later under Settings → AI."}
+                        <section className="space-y-3">
+                            <h2 className="text-sm font-semibold">{zh ? "④ AI 服务（默认 MiniMax Code）" : "4. AI service (MiniMax Code)"}</h2>
+                            <div className="rounded-md border bg-muted/30 p-3 text-sm">
+                                <p className="text-muted-foreground">
+                                    {zh ? "默认使用 MiniMax Code：点一次登录即可，每天签到可领免费积分，不需要 API Key、不需要填 Base URL。"
+                                        : "MiniMax Code is the default: sign in once; daily check-in gives free credits. No API key or Base URL needed."}
                                 </p>
-                            )}
+                                {minimax.status?.login === "active" ? (
+                                    <p className="mt-2 text-green-700 dark:text-green-300">
+                                        {zh ? `已登录${minimax.status.account?.name ? `：${minimax.status.account.name}` : ""}`
+                                            : `Signed in${minimax.status.account?.name ? `: ${minimax.status.account.name}` : ""}`}
+                                        {minimax.status.credits ? ` · ${zh ? "剩余积分" : "credits"} ${minimax.status.credits.total}` : ""}
+                                    </p>
+                                ) : minimax.pending ? (
+                                    <div className="mt-2 space-y-1 text-xs">
+                                        <p>{zh ? "请在浏览器完成 MiniMax Code 授权：" : "Complete MiniMax Code authorization in your browser:"}</p>
+                                        <a href={minimax.pending.url} target="_blank" rel="noopener noreferrer" className="underline">
+                                            {zh ? "打开授权页面" : "Open authorization page"}
+                                        </a>
+                                        {minimax.pending.userCode && <p>{zh ? "授权码" : "Code"}: <span className="font-mono">{minimax.pending.userCode}</span></p>}
+                                    </div>
+                                ) : (
+                                    <Button type="button" className="mt-3" variant="outline" onClick={() => void minimax.login()} disabled={minimax.busy || minimax.loading}>
+                                        {minimax.busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                                        {zh ? "登录 MiniMax Code（推荐）" : "Sign in to MiniMax Code (recommended)"}
+                                    </Button>
+                                )}
+                                <p className="mt-2 text-xs text-muted-foreground">
+                                    {zh ? "也可以先完成设置，之后在「设置 → AI 设置」登录。高级用户可在这里切换其他 AI 渠道。" : "You can finish setup first and sign in later under Settings → AI. Advanced users can switch providers there."}
+                                </p>
+                            </div>
                         </section>
 
                         {error && <p className="text-sm text-destructive">{error}</p>}

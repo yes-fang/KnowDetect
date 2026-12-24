@@ -56,10 +56,10 @@ An AI-powered all-subject study and wrong-question management system for K12 fam
 ### Administration and deployment
 
 - **🔐 Multi-user and admin console**: registration, sign-in, user data isolation; admins can toggle registration, set daily AI quotas and concurrency, view usage/token counts, enable/disable/delete users.
-- **⚙️ AI configuration**: admins choose a provider under Settings → AI Settings and set Base URL, API key, and model; saved to the config file and applied immediately. `.env` defaults are also supported. Providers include MiniMax, MiniMax Code OAuth, GLM, DeepSeek, Kimi, Qwen, StepFun, Volcengine (pay-as-you-go / Agent / Coding / Free), Anthropic, Azure OpenAI, OpenAI-compatible, and Google Gemini.
+- **⚙️ AI configuration**: first-run onboarding defaults to **MiniMax Code OAuth**: sign in once in the browser, with no API key or Base URL; daily check-in in MiniMax Code grants free credits. Advanced users can switch providers under Settings → AI (MiniMax, GLM, DeepSeek, Kimi, Qwen, StepFun, Volcengine, Anthropic, Azure OpenAI, OpenAI-compatible, Google Gemini, etc.).
 - **🔊 Voice configuration**: TTS can use browser speech or cloud providers (MiniMax, Qwen, GLM, StepFun, Volcengine, OpenAI, etc., reusing the matching provider key).
 - **💾 Backup and restore**: export/import data backups in settings, including notebooks, questions, tags, practice records, papers, and preferences; credentials and AI config are excluded.
-- **🔑 First-time initialization**: no fixed admin password; use the one-time link in the startup logs (or `config/setup-token`) to create the admin, then follow the setup wizard for AI and the first notebook.
+- **🔑 First-time initialization**: fresh installs create a default admin `admin` / `admin` (login accepts email or username); the first login must change the password, then enters `/onboarding`; AI defaults to MiniMax Code OAuth with one-click login.
 - **🛡️ AI data consent**: before first AI use, users see a consent dialog listing data sent to the third-party AI provider; AI works only after consent, which can be withdrawn anytime.
 - **🧭 Data and privacy**: data stays in local SQLite and config directory; this repository ships no third-party telemetry endpoint and does not send usage statistics externally by default.
 - **🐞 Debug logs**: admins can enable debug mode and export JSON logs; API keys, passwords, and tokens are redacted automatically.
@@ -103,7 +103,7 @@ Development mode:
 npm run dev                 # http://localhost:3000
 ```
 
-After first startup, open the initialization link in the logs (or read `setup-token` in the data directory) to create the administrator, then configure AI and create the first notebook in the wizard.
+After first startup, sign in with the default admin `admin` / `admin` (you must change the password on first login), then finish `/onboarding`; AI defaults to MiniMax Code OAuth with one-click sign-in.
 
 ### Option 2: Docker
 
@@ -190,7 +190,7 @@ npm run knip                # unused files/exports check
 - First install: `npm run agent:install` (install deps, generate Prisma, migrate DB, build; keeps `data/` and `config/`)
 - Update: `git pull --ff-only`, then `npm run agent:update` (keeps `data/` database and `config/` AI settings)
 - Fresh installs create a default admin: username `admin` / password `admin` (login accepts email or username); the first login must change the password, then enters `/onboarding` for name, stage, grade/semester, curriculum scope (built-in outline only for Grade 4 first semester), and at least one notebook
-- If WorkBuddy is installed and signed in on the same machine, onboarding detects its bundled `codebuddy` CLI (e.g. `C:\Program Files\WorkBuddy\resources\app.asar.unpacked\cli\bin\codebuddy`, including `versions\<version>` layouts; run with local Node) and can use WorkBuddy built-in models/credits with no API key; it can also be selected under Settings → AI as `WorkBuddy CLI (local)`. The KnowDetect server must run on the same machine as the WorkBuddy desktop app
+- First-run onboarding defaults to **MiniMax Code OAuth**: click “Sign in to MiniMax Code” once in the browser, with no API key or Base URL; daily check-in grants free credits (400/day, boosted on days 4 and 7, valid 30 days). WorkBuddy is only the installer, not the AI provider.
 
 ## 📄 License and attribution
 

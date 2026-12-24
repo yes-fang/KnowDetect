@@ -56,10 +56,10 @@
 ### 管理与部署
 
 - **🔐 多用户与管理后台**：支持注册、登录和用户数据隔离；管理员可开关注册、限制每日 AI 次数和并发、查看调用与 token 用量、启用/禁用或删除用户。
-- **⚙️ AI 配置**：管理员在「设置 → AI 设置」选择 AI 提供商，填写 Base URL、API Key 和模型，保存到配置文件后立即生效；也可通过 `.env` 配置默认值。支持 MiniMax、MiniMax Code OAuth、智谱 GLM、DeepSeek、Kimi、千问 Qwen、阶跃星辰 StepFun、火山引擎（按量/Agent/Coding/免费）、Anthropic、Azure OpenAI、OpenAI 兼容接口、Google Gemini 等。
+- **⚙️ AI 配置**：首次引导默认使用 **MiniMax Code OAuth**，客户只需点一次网页登录即可使用，无需 API Key/Base URL；每天在 MiniMax Code 签到可领免费积分。高级用户可在「设置 → AI 设置」切换 MiniMax、智谱 GLM、DeepSeek、Kimi、千问 Qwen、阶跃星辰 StepFun、火山引擎、Anthropic、Azure OpenAI、OpenAI 兼容接口、Google Gemini 等渠道。
 - **🔊 语音配置**：TTS 可选浏览器本地语音或云端语音（MiniMax、千问、智谱、阶跃星辰、火山引擎、OpenAI 等，复用对应渠道 Key）。
 - **💾 数据备份与恢复**：在设置中导出/导入数据备份，包含错题本、错题、标签、练习记录、试卷和偏好；账户凭据和 AI 配置不在备份中。
-- **🔑 首次初始化**：全新安装不预置固定管理员密码；启动后通过日志中的初始化链接（或数据目录 `config/setup-token`）创建管理员账号，再进入安装向导配置 AI 和创建错题本。
+- **🔑 首次初始化**：全新安装自动创建默认管理员 `admin` / `admin`（登录框支持邮箱或用户名）；首次登录必须修改密码，然后进入 `/onboarding` 引导页填写信息、选择教材范围并创建错题本；AI 默认 MiniMax Code OAuth，可一键登录。
 - **🛡️ AI 数据授权**：首次使用 AI 功能前会展示数据授权说明，列出将发送给第三方 AI 服务商的数据，同意后才发送；可随时撤回。
 - **🧭 数据存储与隐私**：数据保存在本机 SQLite 数据库和配置目录；本仓库不内置第三方遥测地址，默认不会向外部发送使用统计，管理员可在设置中管理相关开关。
 - **🐞 调试日志**：管理员可开启调试模式并导出 JSON 日志，导出时自动去除 API Key、密码和令牌。
@@ -103,7 +103,7 @@ npm start
 npm run dev                 # http://localhost:3000
 ```
 
-首次启动后，打开启动日志中的初始化链接（或读取数据目录下的 `setup-token`）创建管理员，然后按向导配置 AI 渠道并创建第一个错题本。
+首次启动后使用默认管理员 `admin` / `admin` 登录（首次登录会强制修改密码），然后按 `/onboarding` 引导完成信息填写；AI 默认 MiniMax Code OAuth，点一次登录即可。
 
 ### 方式二：Docker 部署
 
@@ -190,7 +190,7 @@ npm run knip                # 未使用文件/导出自检
 - 首次安装：`npm run agent:install`（安装依赖、生成 Prisma、迁移数据库、构建；保留 `data/` 与 `config/`）
 - 更新：先 `git pull --ff-only`，再执行 `npm run agent:update`（不会删除错题库 `data/` 和 AI 配置 `config/`）
 - 全新安装会自动创建默认管理员：用户名 `admin` / 密码 `admin`（登录框支持「邮箱 / 用户名」）；首次登录必须修改密码，随后进入 `/onboarding` 引导页填写姓名、学段、当前年级/学期，选择教材范围（内置大纲仅在四年级上册可选；其他年级可选择暂不使用大纲），并创建至少一个错题本
-- 本机已安装并登录 WorkBuddy 时，引导页会自动检测 WorkBuddy 自带的 `codebuddy` CLI（Windows 桌面版路径如 `C:\Program Files\WorkBuddy\resources\app.asar.unpacked\cli\bin\codebuddy`，支持 `versions\<版本>` 布局；用本机 Node 运行），可直接使用 WorkBuddy 内置模型与积分，无需填写 API Key；也可在「设置 → AI 设置」选择 `WorkBuddy CLI（本机）`。Note：KnowDetect 服务必须和 WorkBuddy 桌面端装在同一台电脑上，并保持 WorkBuddy 已登录
+- 首次引导默认使用 **MiniMax Code OAuth**：点一次「登录 MiniMax Code」，在浏览器完成授权即可，无需 API Key/Base URL；每天在 MiniMax Code 签到可领免费积分（每日 400，连续签到第 4/7 天加码，30 天有效）。WorkBuddy 仅作为安装器，不作为 AI 供应商。
 
 ## 📄 许可与来源
 

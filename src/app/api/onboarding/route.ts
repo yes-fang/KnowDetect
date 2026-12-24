@@ -7,7 +7,6 @@ import { createLogger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { GRADE_SEMESTERS, gradesForStage } from "@/lib/grade-options";
 import { STAGE_SUBJECTS, SUBJECT_DISPLAY_NAMES, isNotebookSubject, type NotebookSubject } from "@/lib/notebook-scope";
-import { detectWorkbuddyCli } from "@/lib/ai/workbuddy-cli";
 import { updateAppConfig } from "@/lib/config";
 
 const logger = createLogger("api:onboarding");
@@ -30,7 +29,6 @@ export const GET = withUser(async (_req: Request, { user }: AuthenticatedContext
                 subjects: { select: { subjectKey: true } },
             },
         });
-        const workbuddy = detectWorkbuddyCli();
         return NextResponse.json({
             completed: !!profile.onboardingCompletedAt,
             user: {
@@ -41,7 +39,6 @@ export const GET = withUser(async (_req: Request, { user }: AuthenticatedContext
                 curriculumMode: profile.curriculumMode ?? "",
             },
             notebooks: profile.subjects.map((s) => s.subjectKey).filter(Boolean),
-            workbuddy: { detected: !!workbuddy, version: workbuddy?.version ?? null },
         });
     } catch (error) {
         logger.error({ error }, "Failed to load onboarding status");
@@ -55,7 +52,6 @@ const onboardingSchema = z.object({
     fixedGradeSemester: z.enum(GRADE_SEMESTERS),
     curriculumMode: z.enum(["builtin_4a", "none"]),
     subjectKeys: z.array(z.string()).min(1).max(12),
-    useWorkbuddyCli: z.boolean().optional(),
 });
 
 export const POST = withUser(async (req: Request, { user }: AuthenticatedContext) => {
@@ -98,16 +94,11 @@ export const POST = withUser(async (req: Request, { user }: AuthenticatedContext
             }
         });
 
-        let workbuddyConfigured = false;
-        if (data.useWorkbuddyCli) {
-            const cli = detectWorkbuddyCli();
-            if (cli) {
-                updateAppConfig({ aiProvider: "workbuddy-cli", workbuddyCli: { cliPath: cli.path } });
-                workbuddyConfigured = true;
-            }
-        }
-        logger.info({ userId: user.id, subjectKeys, curriculumMode: data.curriculumMode, workbuddyConfigured }, "Onboarding completed");
-        return NextResponse.json({ ok: true, workbuddyConfigured });
+        // 首次引导默认使用 MiniMax Code OAuth：客户只需点一次登录，不需要填 API Key / Base URL。
+        // 高级客户仍可在「设置 → AI 设置」切换其他渠道。
+        updateAppConfig({ aiProvider: "minimax-code" });
+        logger.info({ userId: user.id, subjectKeys, curriculumMode: data.curriculumMode }, "Onboarding completed; default AI set to MiniMax Code");
+        return NextResponse.json({ ok: true });
     } catch (error) {
         logger.error({ error }, "Failed to complete onboarding");
         return internalError("Failed to complete onboarding");
